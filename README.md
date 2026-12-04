@@ -90,7 +90,7 @@ schema dữ liệu. `tests/test_architecture.py` kiểm tra các luật này.
 ## Phát triển
 
 ```bash
-make test           # 82 unit test, dùng server giả, không cần GPU
+make test           # 142 unit test, dùng server giả, không cần GPU
 make dev            # API tự reload khi sửa code
 make smoke          # CLI: python -m cli <ảnh> --brief
 make check-format   # chạy prompt trên data/samples, báo format/đáp án/ngôn ngữ
@@ -101,4 +101,7 @@ make check-format   # chạy prompt trên data/samples, báo format/đáp án/ng
 - Prompt và lịch sử các phiên bản v1–v6: [services/prompts.py](src/services/prompts.py).
 - Ảnh mẫu: `data/samples/answers.json` — mỗi mục `id, file, type (print|handwritten|geometry), source (synthetic|real), gt_answer`.
   Thêm ảnh thật với `"source": "real"`; `scripts/make_synthetic_samples.py` giữ nguyên các mục này.
+- Tập đánh giá: `make eval-data` tải 456 câu Toán của [ViExam](https://huggingface.co/datasets/anvo25/vmmu) (MIT, đề thi
+  Việt Nam dạng ảnh, trắc nghiệm A–D) vào `data/eval/`. `labels.jsonl` và `manifest.json` (có revision dataset) nằm
+  trong git, còn ảnh thì không. Có thể thêm ảnh chụp thật bằng các dòng `"source": "real"`. **Không bao giờ dùng ViExam để train.**
 - `scripts/check_env.py` kiểm tra thư viện, GPU và các endpoint vLLM.

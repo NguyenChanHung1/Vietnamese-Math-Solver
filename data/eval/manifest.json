@@ -1,0 +1,19 @@
+{
+  "viexam": {
+    "dataset": "anvo25/vmmu",
+    "config": "default",
+    "split": "full_vqa",
+    "subject": "Math",
+    "revision": "9e2fce91c08df89871ec0ca66463d613a4bf122e",
+    "license": "MIT",
+    "count": 456,
+    "answers": {
+      "A": 127,
+      "B": 119,
+      "C": 109,
+      "D": 101
+    },
+    "note": "evaluation only: never use for training"
+  },
+  "other_sources": {}
+}

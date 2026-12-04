@@ -3,7 +3,7 @@
 SAMPLE ?= data/samples/geo_01.png
 API ?= http://localhost:8080
 
-.PHONY: help install download vlm vlm-stop vlm-logs api dev test smoke check-format solve health
+.PHONY: help install download vlm vlm-stop vlm-logs api dev test smoke check-format eval-data solve health
 
 help:  ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -37,6 +37,9 @@ smoke:  ## solve one image via the CLI (SAMPLE=path)
 
 check-format:  ## run the prompt on data/samples, report format/answers
 	uv run python scripts/check_format.py
+
+eval-data:  ## download the ViExam math eval set into data/eval (images are not in git)
+	uv run python scripts/build_eval_set.py
 
 health:  ## query the running API
 	@curl -s $(API)/health; echo
