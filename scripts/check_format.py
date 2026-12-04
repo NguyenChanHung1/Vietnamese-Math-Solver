@@ -1,7 +1,7 @@
 """Task 1.4 acceptance: run the prompt on data/samples and report format compliance.
 
-Prints per-sample: format_ok, issues, extracted answer vs ground truth (loose string match;
-the sympy matcher comes in task 3.2), language guess and latency. Saves raw outputs to
+Prints per-sample: format_ok, issues, extracted answer vs ground truth (services.answer_match,
+math-verify + Vietnamese rules), language guess and latency. Saves raw outputs to
 outputs/format_check/<prompt_version>/ for later inspection.
 
 Usage: uv run python scripts/check_format.py [--samples data/samples] [--only geo_01,print_03]
@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from core.config import get_settings
+from services.answer_match import answers_match
 from services.parser import parse_solution
 from services.preprocess import prepare_image
 from services.prompts import PROMPT_VERSION, build_messages
@@ -20,13 +21,6 @@ from services.vlm_client import VLMClient
 
 ROOT = Path(__file__).resolve().parents[1]
 VI_CHARS = re.compile(r"[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.IGNORECASE)
-
-
-def loose(ans: str | None) -> str:
-    if ans is None:
-        return ""
-    a = re.sub(r"\\(text|mathrm)\{[^}]*\}|\\[,;! ]|\s|\$|cm|\\left|\\right", "", ans)
-    return a.replace("\\dfrac", "\\frac").replace("{,}", ".").rstrip(".").lower()
 
 
 async def main() -> None:
@@ -52,7 +46,7 @@ async def main() -> None:
         r = await client.generate(build_messages(img.data_url))
         (out_dir / f"{item['id']}.txt").write_text(r.text)
         p = parse_solution(r.text)
-        correct = loose(p.final_answer) == loose(item["gt_answer"])
+        correct = answers_match(p.final_answer, item["gt_answer"]).correct
         vi = bool(VI_CHARS.search(" ".join(p.steps)))
         n_fmt += p.format_ok
         n_ans += p.answer_parsed
@@ -64,7 +58,7 @@ async def main() -> None:
               f"{' issues=' + str(p.issues) if p.issues else ''}")
     n = len(labels)
     print(f"\nprompt {PROMPT_VERSION}: format_ok {n_fmt}/{n} ({n_fmt / n:.0%}) | answer parsed {n_ans}/{n} | "
-          f"loose-correct {n_correct}/{n} | Vietnamese steps {n_vi}/{n}")
+          f"correct {n_correct}/{n} | Vietnamese steps {n_vi}/{n}")
     print(f"raw outputs: {out_dir}")
     await client.aclose()
 
