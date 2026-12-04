@@ -1,0 +1,27 @@
+To solve the quadratic equation \(x^2 - 5x + 6 = 0\), we can factorize it.
+
+First, we look for two numbers that multiply to give the constant term (6) and add up to the coefficient of the linear term (-5).
+
+The factors of 6 are:
+- 1 and 6
+- 2 and 3
+
+We need the pair that adds up to -5. The pair 2 and -3 works because:
+\[2 + (-3) = -1\]
+
+So, we can rewrite the middle term using these factors:
+\[x^2 - 5x + 6 = x^2 + 2x - 3x + 6\]
+
+Now, we group the terms and factor by grouping:
+\[x^2 + 2x - 3x + 6 = (x^2 + 2x) + (-3x + 6)\]
+\[= x(x + 2) - 3(x + 2)\]
+
+We can see that both terms have a common factor of \(x + 2\):
+\[= (x + 2)(x - 3)\]
+
+Setting each factor equal to zero gives us the solutions:
+\[x + 2 = 0 \quad \text{or} \quad x - 3 = 0\]
+\[x = -2 \quad \text{or} \quad x = 3\]
+
+Therefore, the solutions to the equation \(x^2 - 5x + 6 = 0\) are:
+\[\boxed{-2, 3}\]

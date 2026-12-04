@@ -1,0 +1,37 @@
+To find the length of side \( BC \) in the right triangle \( ABC \), we can use the Pythagorean theorem. The Pythagorean theorem states that for a right triangle with legs \( a \) and \( b \), and hypotenuse \( c \):
+
+\[ a^2 + b^2 = c^2 \]
+
+In this case:
+- \( AB = 4 \) cm (one leg)
+- \( AC = 3 \) cm (the other leg)
+
+We need to find \( BC \), which is the hypotenuse.
+
+Using the Pythagorean theorem:
+
+\[ AB^2 + AC^2 = BC^2 \]
+
+Substitute the given values:
+
+\[ 4^2 + 3^2 = BC^2 \]
+
+Calculate the squares:
+
+\[ 16 + 9 = BC^2 \]
+
+Add the numbers:
+
+\[ 25 = BC^2 \]
+
+Take the square root of both sides to solve for \( BC \):
+
+\[ BC = \sqrt{25} \]
+
+\[ BC = 5 \]
+
+Therefore, the length of side \( BC \) is \( 5 \) cm.
+
+\[
+\boxed{5}
+\]
