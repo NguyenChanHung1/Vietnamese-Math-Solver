@@ -10,10 +10,10 @@ import asyncio
 import sys
 from pathlib import Path
 
-from mathsolver.config import get_settings
-from mathsolver.pipeline import SolverPipeline
-from mathsolver.preprocess import ImageDecodeError
-from mathsolver.vlm.client import VLMClient, VLMError
+from mathsolver.core.config import get_settings
+from mathsolver.services.solver import SolverPipeline
+from mathsolver.services.preprocess import ImageDecodeError
+from mathsolver.services.vlm_client import VLMClient, VLMError
 
 
 def _brief(path: str, r) -> str:

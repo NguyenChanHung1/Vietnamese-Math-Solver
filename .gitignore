@@ -3,9 +3,9 @@ __pycache__/
 .venv/
 .env
 .pytest_cache/
-models/
-outputs/
-results/
+/models/
+/outputs/
+/results/
 data/raw/
 data/eval/images/
 *.safetensors

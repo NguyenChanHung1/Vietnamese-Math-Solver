@@ -1,4 +1,4 @@
-"""API-only response models (the solve contract lives in mathsolver.schemas)."""
+"""API-only response models (the solve contract lives in mathsolver.models.solve)."""
 from __future__ import annotations
 
 from typing import Literal

@@ -12,11 +12,11 @@ import json
 import re
 from pathlib import Path
 
-from mathsolver.config import get_settings
-from mathsolver.parser import parse_solution
-from mathsolver.preprocess import prepare_image
-from mathsolver.prompts import PROMPT_VERSION, build_messages
-from mathsolver.vlm.client import VLMClient
+from mathsolver.core.config import get_settings
+from mathsolver.services.parser import parse_solution
+from mathsolver.services.preprocess import prepare_image
+from mathsolver.services.prompts import PROMPT_VERSION, build_messages
+from mathsolver.services.vlm_client import VLMClient
 
 ROOT = Path(__file__).resolve().parents[1]
 VI_CHARS = re.compile(r"[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]", re.IGNORECASE)

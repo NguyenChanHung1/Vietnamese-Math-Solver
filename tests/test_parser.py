@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from mathsolver.parser import extract_last_boxed, parse_solution
+from mathsolver.services.parser import extract_last_boxed, parse_solution
 
 FIXTURES = Path(__file__).parent / "fixtures" / "raw_outputs"
 

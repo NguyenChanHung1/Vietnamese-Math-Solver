@@ -16,13 +16,13 @@ from typing import Any, Protocol
 
 from PIL import Image
 
-from mathsolver.config import Settings
-from mathsolver.parser import parse_solution
-from mathsolver.preprocess import prepare_image
-from mathsolver.prompts import PROMPT_VERSION, build_messages
-from mathsolver.schemas import ModelInfo, OCRInfo, SolveResult, Timing, Usage
-from mathsolver.streaming import SectionSplitter
-from mathsolver.vlm.client import VLMClient, VLMResponse
+from mathsolver.core.config import Settings
+from mathsolver.services.parser import parse_solution
+from mathsolver.services.preprocess import prepare_image
+from mathsolver.services.prompts import PROMPT_VERSION, build_messages
+from mathsolver.models.solve import ModelInfo, OCRInfo, SolveResult, Timing, Usage
+from mathsolver.services.streaming import SectionSplitter
+from mathsolver.services.vlm_client import VLMClient, VLMResponse
 
 
 class OCREngine(Protocol):

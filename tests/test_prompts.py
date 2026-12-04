@@ -1,4 +1,4 @@
-from mathsolver.prompts import PROMPT_VERSION, SYSTEM_PROMPT, build_messages
+from mathsolver.services.prompts import PROMPT_VERSION, SYSTEM_PROMPT, build_messages
 
 URL = "data:image/png;base64,AAAA"
 

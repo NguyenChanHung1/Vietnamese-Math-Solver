@@ -17,7 +17,7 @@ from pydantic_settings import (
     YamlConfigSettingsSource,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]  # src/mathsolver/core/config.py -> repo root
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "inference.yaml"
 
 

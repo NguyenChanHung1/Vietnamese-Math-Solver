@@ -24,10 +24,10 @@ vlm-logs:  ## follow vLLM logs
 	scripts/serve_vlm.sh logs
 
 api:  ## run the API (host/port from configs/inference.yaml)
-	uv run python -m mathsolver.api
+	uv run python -m mathsolver.main
 
 dev:  ## run the API with auto-reload
-	uv run python -m mathsolver.api --reload
+	uv run python -m mathsolver.main --reload
 
 test:  ## unit tests (no GPU needed)
 	uv run pytest -q

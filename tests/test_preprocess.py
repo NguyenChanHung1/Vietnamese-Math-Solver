@@ -4,7 +4,7 @@ import io
 import pytest
 from PIL import Image
 
-from mathsolver.preprocess import ImageDecodeError, prepare_image, resize_image
+from mathsolver.services.preprocess import ImageDecodeError, prepare_image, resize_image
 
 
 def _encode(img: Image.Image, fmt: str = "PNG", **kw) -> bytes:

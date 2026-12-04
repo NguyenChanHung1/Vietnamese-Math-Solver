@@ -6,10 +6,10 @@ import httpx
 import pytest
 from PIL import Image
 
-from mathsolver.config import Settings, VLMConfig
-from mathsolver.pipeline import SolverPipeline
-from mathsolver.preprocess import ImageDecodeError
-from mathsolver.vlm.client import VLMClient, VLMUnavailable
+from mathsolver.core.config import Settings, VLMConfig
+from mathsolver.services.solver import SolverPipeline
+from mathsolver.services.preprocess import ImageDecodeError
+from mathsolver.services.vlm_client import VLMClient, VLMUnavailable
 
 GOOD = "<problem>Tính $2+3$</problem>\n<think>2+3=5</think>\n1. Ta có $2 + 3 = 5$.\n\\boxed{5}"
 
