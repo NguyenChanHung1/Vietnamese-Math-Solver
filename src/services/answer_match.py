@@ -58,7 +58,8 @@ def _clean(s: str) -> str:
     return s
 
 
-def _choice_letter(pred: str) -> str | None:
+def choice_letter(pred: str) -> str | None:
+    """The option letter a prediction picks ("D", "(B)", "C. 462", "Đáp án: A"), or None."""
     m = _PRED_CHOICE.match(_unwrap_text(pred).strip().strip("$"))
     return m.group(1).upper() if m else None
 
@@ -109,7 +110,7 @@ def answers_match(pred: str | None, gold: str | None) -> MatchResult:
 
     gold_c = _clean(gold)
     if _CHOICE.match(gold_c.upper()):
-        return MatchResult(_choice_letter(pred) == gold_c.upper(), "choice")
+        return MatchResult(choice_letter(pred) == gold_c.upper(), "choice")
 
     pred_c = _clean(pred)
     try:

@@ -59,7 +59,7 @@ curl -N -F image=@data/samples/print_08.png localhost:8080/v1/solve/stream
 
 Mỗi response có header `X-Request-ID` (client có thể tự gửi để đối chiếu log). Log là JSON, mỗi request một dòng.
 
-## Số đo hiện tại (RTX 4060 Ti 16GB, BF16, prompt v4)
+## Số đo hiện tại (RTX 4060 Ti 16GB, BF16, prompt v4–v7)
 
 | | |
 |---|---|
@@ -71,6 +71,22 @@ Mỗi response có header `X-Request-ID` (client có thể tự gửi để đ�
 
 Các ảnh mẫu đều là ảnh sinh bằng máy; số đo trên ảnh chụp thật sẽ có ở phần đánh giá (Phase 3).
 
+## Đánh giá trên đề thi thật (ViExam, 456 câu Toán trắc nghiệm A–D)
+
+Base model, không OCR, prompt v7, greedy. Chạy bằng `make eval` (vLLM `MAX_SEQS=16`). Đoán ngẫu nhiên đạt 25%.
+
+| max_side | accuracy | ghi chữ cái | ghi giá trị → map sang phương án | không trả lời được* | latency p50 / p95 |
+|---|---|---|---|---|---|
+| 1024 | **28.5%** (130/456) | 85/246 đúng | 45/81 đúng | 129 | 15.4s / 68.5s |
+| 1536 | 28.3% (129/456) | | 47/88 đúng | 129 | 20.6s / 81.7s |
+
+\* 96 câu model ghi giá trị nhưng không chép đủ 4 phương án vào `<problem>` (89/96), 31 câu lặp đến hết 2048 token.
+
+- Khoảng tin cậy 95% cỡ ±4 điểm; 1536px không giúp gì mà chậm hơn 34% → giữ `max_side: 1024`.
+- Hai lần chạy chỉ cùng đúng 60 câu: model 3B gốc gần như đoán ở mức đề THPT. Đây là mốc để SFT (Phase 4) cải thiện.
+- Latency đo khi 16 request chạy cùng lúc, không phải latency một người dùng; bỏ các câu bị cắt thì p95 là 31s.
+- "Map sang phương án": model ghi `\boxed{(2;3)}` thay vì chữ cái; nếu giá trị khớp đúng một phương án do chính model chép trong `<problem>` thì lấy chữ cái đó ([evaluation/options.py](src/evaluation/options.py)).
+
 ## Cấu trúc code
 
 ```
@@ -80,7 +96,8 @@ src/
   api/routes/          health.py (/health, /v1/info) · solve.py (/v1/solve, /v1/solve/stream, kiểm tra upload) · router.py
   core/                config · event_handlers (lifespan) · errors · messages (mã lỗi) · concurrency · observability (log JSON, request id)
   models/              solve.py (SolveResult) · health.py — chỉ schema dữ liệu
-  services/            solver.py (SolverPipeline) · preprocess · prompts · vlm_client · parser · streaming
+  services/            solver.py (SolverPipeline) · preprocess · prompts · vlm_client · parser · streaming · answer_match
+  evaluation/          dataset (data/eval) · runner (chấm điểm, báo cáo) · options (map giá trị → A–D) · `python -m evaluation`
 ```
 
 `services/` là phần giải toán và không biết gì về HTTP, nên CLI, eval và fine-tune dùng lại được: nó chỉ import
@@ -90,15 +107,16 @@ schema dữ liệu. `tests/test_architecture.py` kiểm tra các luật này.
 ## Phát triển
 
 ```bash
-make test           # 142 unit test, dùng server giả, không cần GPU
+make test           # 155 unit test, dùng server giả, không cần GPU
 make dev            # API tự reload khi sửa code
 make smoke          # CLI: python -m cli <ảnh> --brief
 make check-format   # chạy prompt trên data/samples, báo format/đáp án/ngôn ngữ
+make eval LIMIT=40  # chấm điểm trên data/eval → results/<run>/, bảng so sánh ở results/ablation.md
 ```
 
 - Config: [configs/inference.yaml](configs/inference.yaml), ghi đè bằng biến môi trường `MATHSOLVER_*`
   (lồng nhau bằng `__`, ví dụ `MATHSOLVER_VLM__ADAPTER=sft-v1` để dùng LoRA sau khi fine-tune).
-- Prompt và lịch sử các phiên bản v1–v6: [services/prompts.py](src/services/prompts.py).
+- Prompt và lịch sử các phiên bản v1–v7: [services/prompts.py](src/services/prompts.py).
 - Ảnh mẫu: `data/samples/answers.json` — mỗi mục `id, file, type (print|handwritten|geometry), source (synthetic|real), gt_answer`.
   Thêm ảnh thật với `"source": "real"`; `scripts/make_synthetic_samples.py` giữ nguyên các mục này.
 - Tập đánh giá: `make eval-data` tải 456 câu Toán của [ViExam](https://huggingface.co/datasets/anvo25/vmmu) (MIT, đề thi

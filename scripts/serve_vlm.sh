@@ -17,6 +17,7 @@ SERVED_NAME=${SERVED_NAME:-Qwen2.5-VL-3B-Instruct}
 PORT=${PORT:-8001}
 GPU_UTIL=${GPU_UTIL:-0.75}   # leave headroom for desktop/OCR
 MAX_LEN=${MAX_LEN:-8192}
+MAX_SEQS=${MAX_SEQS:-4}     # serving: keep = api.max_concurrency; batch eval: MAX_SEQS=16 (decode is bandwidth-bound)
 HF_CACHE=${HF_CACHE:-/data/hf-cache}
 
 case "${1:-start}" in
@@ -43,7 +44,7 @@ case "${1:-start}" in
       --port "$PORT" \
       --max-model-len "$MAX_LEN" \
       --gpu-memory-utilization "$GPU_UTIL" \
-      --max-num-seqs 4 \
+      --max-num-seqs "$MAX_SEQS" \
       --limit-mm-per-prompt '{"image": 1}'
     echo "Started $NAME on :$PORT — follow with: $0 logs"
     ;;
