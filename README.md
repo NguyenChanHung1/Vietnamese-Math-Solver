@@ -1,31 +1,88 @@
-# Multimodal Math Solver (OCR-Augmented VLM)
+# Multimodal Math Solver
 
-Chụp ảnh đề toán → Math-OCR + Qwen2.5-VL → lời giải từng bước + `\boxed{}`.
+Chụp ảnh đề toán → Qwen2.5-VL-3B (tự host bằng vLLM) → lời giải từng bước bằng tiếng Việt + đáp án `\boxed{}`.
 
-## Setup (Phase 0)
-```bash
-uv sync                                       # tạo .venv (Python 3.12)
-uv run python scripts/check_env.py            # kiểm tra deps, GPU, vLLM endpoints
-uv run python scripts/make_synthetic_samples.py   # sinh ảnh đề in vào data/samples/
+```
+Ảnh ──► FastAPI :8080 ──► tiền xử lý (EXIF, ≤1024px) ──► [OCR, tùy chọn] ──► vLLM :8001 (Qwen2.5-VL-3B, BF16)
+                                                                                  │
+JSON / SSE ◄── parse <problem> · <think> · các bước · \boxed{} ◄──────────────────┘
 ```
 
-vLLM **không** cài trong project venv: model được serve bởi một process vLLM riêng
-(OpenAI-compatible). Port mặc định cho VLM là `8001` (`configs/inference.yaml`),
-vì `8000` đang dùng cho server Qwen2.5-14B có sẵn.
+## Chạy nhanh
 
-## Sample data
-`data/samples/answers.json` — mỗi mục: `id, file, type (print|handwritten|geometry), source (synthetic|real), gt_answer`.
-Ảnh thật (chụp điện thoại, viết tay) thêm thủ công với `"source": "real"`; script sinh ảnh sẽ giữ nguyên các mục này.
-
-## Inference (Phase 1)
 ```bash
-scripts/serve_vlm.sh download     # once per model (idempotent)
-scripts/serve_vlm.sh start        # vLLM on :8001, ~10.3GB VRAM; `stop` to free the GPU
+make install     # uv sync (Python 3.12)
+make download    # tải Qwen2.5-VL-3B vào /data/hf-cache (chạy lại không tải lại)
+make vlm         # vLLM trên :8001, ~10.3GB VRAM — tắt server 14B trước
+make api         # API trên :8080 (host/port trong configs/inference.yaml)
 
-uv run python -m mathsolver.cli data/samples/geo_01.png            # full SolveResult JSON
-uv run python -m mathsolver.cli data/samples/*.png --brief         # readable summary
-uv run python scripts/check_format.py                              # prompt format/answer check
-uv run pytest -q                                                   # unit tests (no GPU needed)
+make health                               # {"status":"ok","vlm":true,"ocr":null}
+make solve SAMPLE=data/samples/geo_01.png # gọi /v1/solve
+make vlm-stop                             # trả GPU
 ```
-Output contract: `src/mathsolver/schemas.py` (`SolveResult`). Config: `configs/inference.yaml`,
-overridable with `MATHSOLVER_*` env vars (e.g. `MATHSOLVER_VLM__ADAPTER=sft-v1`).
+
+`make help` liệt kê mọi lệnh. vLLM chạy trong container `vllm/vllm-openai`, không cài trong venv của project;
+`.env` (gitignored) có thể chứa `HF_TOKEN` cho bước download.
+
+## API
+
+| Method | Path | Mô tả |
+|---|---|---|
+| `POST` | `/v1/solve` | multipart `image` (+ `use_ocr`, mặc định `true`) → `SolveResult` JSON |
+| `POST` | `/v1/solve/stream` | như trên, trả về Server-Sent Events để hiển thị dần |
+| `GET` | `/health` | `200 ok` / `503 degraded` tùy vLLM có đang phục vụ model không |
+| `GET` | `/v1/info` | model, adapter, phiên bản prompt, OCR engine, giới hạn |
+| `GET` | `/docs` | Swagger UI |
+
+**`SolveResult`** ([schemas.py](src/mathsolver/schemas.py)): `problem` (đề do model chép lại), `think`, `steps[]`,
+`final_answer`, `answer_parsed`, `format_ok`, `issues[]`, `truncated`, `raw_output`, `ocr`,
+`timing` (preprocess/ocr/vlm/total ms), `usage` (token), `model` (tên, adapter, `prompt_version`), `request_id`.
+
+**Streaming** (`/v1/solve/stream`), mỗi sự kiện là `event: <tên>` + `data: <json>`:
+`meta` {request_id, model, prompt_version} → nhiều `delta` {section: `problem`|`think`|`solution`, text}
+→ `done` (SolveResult đầy đủ). Lỗi model giữa chừng → sự kiện `error`. App có thể ẩn section `think`.
+
+```bash
+curl -N -F image=@data/samples/print_08.png localhost:8080/v1/solve/stream
+```
+
+**Lỗi** — luôn có dạng `{"error": {"code", "message"}, "request_id"}`:
+
+| HTTP | code | Ý nghĩa với client |
+|---|---|---|
+| 400 | `invalid_image` | không đọc được ảnh → chụp/chọn lại |
+| 413 | `file_too_large` | vượt `api.max_upload_mb` (10MB) |
+| 415 | `unsupported_type` | chỉ nhận PNG / JPEG / WebP / BMP |
+| 422 | `validation_error` | thiếu trường / form sai |
+| 502 | `vlm_error` | model server từ chối request |
+| 503 | `vlm_unavailable` / `server_busy` | model down, hoặc quá `max_concurrency` lâu hơn `queue_timeout_s` → thử lại theo `Retry-After` |
+
+Mỗi response có header `X-Request-ID` (client có thể tự gửi để đối chiếu log). Log là JSON, mỗi request một dòng.
+
+## Số đo hiện tại (RTX 4060 Ti 16GB, BF16, prompt v4)
+
+| | |
+|---|---|
+| VRAM | 10.3GB (`gpu-memory-utilization 0.75`), trọng số 7.16 GiB |
+| Tốc độ sinh | ~40 token/s; 1 bài 4–10s |
+| Streaming | chữ đầu tiên sau ~0.2s |
+| 5 request song song | chậm nhất 11.6s với `max_concurrency: 4` (20.5s với 2) |
+| 10 ảnh mẫu tổng hợp | đúng format 10/10, đáp án 10/10, bước giải tiếng Việt 9/10 |
+
+Các ảnh mẫu đều là ảnh sinh bằng máy; số đo trên ảnh chụp thật sẽ có ở phần đánh giá (Phase 3).
+
+## Phát triển
+
+```bash
+make test           # 82 unit test, dùng server giả, không cần GPU
+make dev            # API tự reload khi sửa code
+make smoke          # CLI: python -m mathsolver.cli <ảnh> --brief
+make check-format   # chạy prompt trên data/samples, báo format/đáp án/ngôn ngữ
+```
+
+- Config: [configs/inference.yaml](configs/inference.yaml), ghi đè bằng biến môi trường `MATHSOLVER_*`
+  (lồng nhau bằng `__`, ví dụ `MATHSOLVER_VLM__ADAPTER=sft-v1` để dùng LoRA sau khi fine-tune).
+- Prompt và lịch sử các phiên bản v1–v6: [src/mathsolver/prompts.py](src/mathsolver/prompts.py).
+- Ảnh mẫu: `data/samples/answers.json` — mỗi mục `id, file, type (print|handwritten|geometry), source (synthetic|real), gt_answer`.
+  Thêm ảnh thật với `"source": "real"`; `scripts/make_synthetic_samples.py` giữ nguyên các mục này.
+- `scripts/check_env.py` kiểm tra thư viện, GPU và các endpoint vLLM.
