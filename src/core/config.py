@@ -6,6 +6,8 @@ The YAML path defaults to configs/inference.yaml and can be changed with MATHSOL
 from __future__ import annotations
 
 import os
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as _pkg_version
 from functools import lru_cache
 from pathlib import Path
 
@@ -17,7 +19,12 @@ from pydantic_settings import (
     YamlConfigSettingsSource,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]  # src/mathsolver/core/config.py -> repo root
+try:
+    APP_VERSION = _pkg_version("mathsolver")  # the distribution name in pyproject.toml
+except PackageNotFoundError:  # running from a source tree without `uv sync`
+    APP_VERSION = "0.0.0+local"
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]  # src/core/config.py -> repo root
 DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "inference.yaml"
 
 

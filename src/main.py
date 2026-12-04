@@ -1,7 +1,7 @@
 """FastAPI application factory and entry point.
 
-Run:  uv run python -m mathsolver.main [--reload]      (host/port from configs/inference.yaml)
-  or: uv run uvicorn mathsolver.main:create_app --factory --port 8080
+Run:  uv run python -m main [--reload]      (host/port from configs/inference.yaml)
+  or: uv run uvicorn main:create_app --factory --port 8080
 
 Layout (services/ and models/ never import FastAPI, api/ or core/ except core.config;
 enforced by tests/test_architecture.py):
@@ -19,14 +19,14 @@ import argparse
 import uvicorn
 from fastapi import FastAPI
 
-from mathsolver import __version__
-from mathsolver.api.routes.router import api_router
-from mathsolver.core.config import Settings, get_settings
-from mathsolver.core.errors import register_error_handlers
-from mathsolver.core.event_handlers import build_lifespan
-from mathsolver.core.observability import RequestContextMiddleware, setup_logging
-from mathsolver.services.solver import OCREngine
-from mathsolver.services.vlm_client import VLMClient
+from core.config import APP_VERSION as __version__
+from api.routes.router import api_router
+from core.config import Settings, get_settings
+from core.errors import register_error_handlers
+from core.event_handlers import build_lifespan
+from core.observability import RequestContextMiddleware, setup_logging
+from services.solver import OCREngine
+from services.vlm_client import VLMClient
 
 
 def create_app(
@@ -55,7 +55,7 @@ def main() -> None:
     ap.add_argument("--reload", action="store_true", help="auto-reload on code changes (development)")
     args = ap.parse_args()
     api = get_settings().api
-    uvicorn.run("mathsolver.main:create_app", factory=True, host=api.host, port=api.port,
+    uvicorn.run("main:create_app", factory=True, host=api.host, port=api.port,
                 reload=args.reload, log_level="warning")  # requests are logged as JSON by the app
 
 

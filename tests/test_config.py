@@ -1,4 +1,4 @@
-from mathsolver.core.config import Settings
+from core.config import Settings
 
 
 def test_yaml_values_loaded():

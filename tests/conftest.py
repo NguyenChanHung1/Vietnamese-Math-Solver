@@ -7,8 +7,8 @@ import httpx
 import pytest
 from PIL import Image
 
-from mathsolver.core.config import Settings, VLMConfig
-from mathsolver.services.vlm_client import VLMClient
+from core.config import Settings, VLMConfig
+from services.vlm_client import VLMClient
 
 GOOD_OUTPUT = "<problem>Tính $2+3$</problem>\n<think>2+3=5</think>\n1. Ta có $2 + 3 = 5$.\n\\boxed{5}"
 MODEL = "Qwen2.5-VL-3B-Instruct"

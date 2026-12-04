@@ -15,7 +15,7 @@ import httpx
 import openai
 from openai import AsyncOpenAI
 
-from mathsolver.core.config import VLMConfig
+from core.config import VLMConfig
 
 
 class VLMError(RuntimeError):

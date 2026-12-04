@@ -1,6 +1,6 @@
 import pytest
 
-from mathsolver.services.streaming import SectionSplitter
+from services.streaming import SectionSplitter
 
 RAW = "<problem>\nGiải $x < 3$\n</problem>\n<think>\nx<3 so...\n</think>\n1. Vì $x<3$...\n\\boxed{x<3}"
 

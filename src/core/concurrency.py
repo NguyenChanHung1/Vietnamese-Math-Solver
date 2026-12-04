@@ -5,8 +5,8 @@ import asyncio
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
-from mathsolver.core import messages as m
-from mathsolver.core.errors import APIError
+from core import messages as m
+from core.errors import APIError
 
 
 async def _acquire(slots: asyncio.Semaphore, timeout_s: float) -> None:

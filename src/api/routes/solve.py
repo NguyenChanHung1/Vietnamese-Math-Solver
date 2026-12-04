@@ -10,13 +10,13 @@ from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import StreamingResponse
 from starlette.background import BackgroundTask
 
-from mathsolver.core import messages as m
-from mathsolver.core.concurrency import acquire_releasable, solve_slot
-from mathsolver.core.errors import APIError, error_body
-from mathsolver.core.observability import log_event
-from mathsolver.models.solve import SolveResult
-from mathsolver.services.prompts import PROMPT_VERSION
-from mathsolver.services.vlm_client import VLMError, VLMUnavailable
+from core import messages as m
+from core.concurrency import acquire_releasable, solve_slot
+from core.errors import APIError, error_body
+from core.observability import log_event
+from models.solve import SolveResult
+from services.prompts import PROMPT_VERSION
+from services.vlm_client import VLMError, VLMUnavailable
 
 router = APIRouter(prefix="/v1", tags=["solve"])
 

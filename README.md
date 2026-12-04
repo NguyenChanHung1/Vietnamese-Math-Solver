@@ -34,7 +34,7 @@ make vlm-stop                             # trả GPU
 | `GET` | `/v1/info` | model, adapter, phiên bản prompt, OCR engine, giới hạn |
 | `GET` | `/docs` | Swagger UI |
 
-**`SolveResult`** ([models/solve.py](src/mathsolver/models/solve.py)): `problem` (đề do model chép lại), `think`, `steps[]`,
+**`SolveResult`** ([models/solve.py](src/models/solve.py)): `problem` (đề do model chép lại), `think`, `steps[]`,
 `final_answer`, `answer_parsed`, `format_ok`, `issues[]`, `truncated`, `raw_output`, `ocr`,
 `timing` (preprocess/ocr/vlm/total ms), `usage` (token), `model` (tên, adapter, `prompt_version`), `request_id`.
 
@@ -74,8 +74,8 @@ Các ảnh mẫu đều là ảnh sinh bằng máy; số đo trên ảnh chụp 
 ## Cấu trúc code
 
 ```
-src/mathsolver/
-  main.py              create_app() + `python -m mathsolver.main`
+src/
+  main.py              create_app() + `python -m main`
   cli.py               giải ảnh từ dòng lệnh
   api/routes/          health.py (/health, /v1/info) · solve.py (/v1/solve, /v1/solve/stream, kiểm tra upload) · router.py
   core/                config · event_handlers (lifespan) · errors · messages (mã lỗi) · concurrency · observability (log JSON, request id)
@@ -92,13 +92,13 @@ schema dữ liệu. `tests/test_architecture.py` kiểm tra các luật này.
 ```bash
 make test           # 82 unit test, dùng server giả, không cần GPU
 make dev            # API tự reload khi sửa code
-make smoke          # CLI: python -m mathsolver.cli <ảnh> --brief
+make smoke          # CLI: python -m cli <ảnh> --brief
 make check-format   # chạy prompt trên data/samples, báo format/đáp án/ngôn ngữ
 ```
 
 - Config: [configs/inference.yaml](configs/inference.yaml), ghi đè bằng biến môi trường `MATHSOLVER_*`
   (lồng nhau bằng `__`, ví dụ `MATHSOLVER_VLM__ADAPTER=sft-v1` để dùng LoRA sau khi fine-tune).
-- Prompt và lịch sử các phiên bản v1–v6: [services/prompts.py](src/mathsolver/services/prompts.py).
+- Prompt và lịch sử các phiên bản v1–v6: [services/prompts.py](src/services/prompts.py).
 - Ảnh mẫu: `data/samples/answers.json` — mỗi mục `id, file, type (print|handwritten|geometry), source (synthetic|real), gt_answer`.
   Thêm ảnh thật với `"source": "real"`; `scripts/make_synthetic_samples.py` giữ nguyên các mục này.
 - `scripts/check_env.py` kiểm tra thư viện, GPU và các endpoint vLLM.

@@ -7,10 +7,10 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 
 from fastapi import FastAPI
 
-from mathsolver.core.config import Settings
-from mathsolver.core.observability import log_event
-from mathsolver.services.solver import OCREngine, SolverPipeline
-from mathsolver.services.vlm_client import VLMClient
+from core.config import Settings
+from core.observability import log_event
+from services.solver import OCREngine, SolverPipeline
+from services.vlm_client import VLMClient
 
 
 def build_lifespan(

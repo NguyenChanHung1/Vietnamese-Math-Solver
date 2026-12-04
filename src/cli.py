@@ -1,7 +1,7 @@
 """Solve one or more images from the command line and print SolveResult JSON.
 
 Usage:
-  uv run python -m mathsolver.cli data/samples/geo_01.png [more.png ...] [--no-ocr] [--brief]
+  uv run python -m cli data/samples/geo_01.png [more.png ...] [--no-ocr] [--brief]
 """
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ import asyncio
 import sys
 from pathlib import Path
 
-from mathsolver.core.config import get_settings
-from mathsolver.services.solver import SolverPipeline
-from mathsolver.services.preprocess import ImageDecodeError
-from mathsolver.services.vlm_client import VLMClient, VLMError
+from core.config import get_settings
+from services.solver import SolverPipeline
+from services.preprocess import ImageDecodeError
+from services.vlm_client import VLMClient, VLMError
 
 
 def _brief(path: str, r) -> str:

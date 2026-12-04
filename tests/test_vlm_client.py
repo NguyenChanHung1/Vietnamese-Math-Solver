@@ -4,8 +4,8 @@ import json
 import httpx
 import pytest
 
-from mathsolver.core.config import SamplingConfig, VLMConfig
-from mathsolver.services.vlm_client import VLMClient, VLMError, VLMUnavailable
+from core.config import SamplingConfig, VLMConfig
+from services.vlm_client import VLMClient, VLMError, VLMUnavailable
 
 
 def _cfg(**kw) -> VLMConfig:

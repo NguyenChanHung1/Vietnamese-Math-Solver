@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from conftest import FakeVLM, png_bytes
-from mathsolver.main import create_app
+from main import create_app
 
 
 @pytest.fixture
@@ -128,7 +128,7 @@ import logging  # noqa: E402
 
 import httpx  # noqa: E402
 
-from mathsolver.core.observability import JSONFormatter, request_id_var  # noqa: E402
+from core.observability import JSONFormatter, request_id_var  # noqa: E402
 
 
 def test_request_id_in_header_body_and_errors(make_client):

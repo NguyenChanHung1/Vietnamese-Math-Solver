@@ -8,10 +8,10 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from mathsolver.core import messages as m
-from mathsolver.core.observability import request_id_var
-from mathsolver.services.preprocess import ImageDecodeError
-from mathsolver.services.vlm_client import VLMError, VLMUnavailable
+from core import messages as m
+from core.observability import request_id_var
+from services.preprocess import ImageDecodeError
+from services.vlm_client import VLMError, VLMUnavailable
 
 
 class APIError(Exception):

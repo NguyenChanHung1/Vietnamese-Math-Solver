@@ -24,16 +24,16 @@ vlm-logs:  ## follow vLLM logs
 	scripts/serve_vlm.sh logs
 
 api:  ## run the API (host/port from configs/inference.yaml)
-	uv run python -m mathsolver.main
+	uv run python -m main
 
 dev:  ## run the API with auto-reload
-	uv run python -m mathsolver.main --reload
+	uv run python -m main --reload
 
 test:  ## unit tests (no GPU needed)
 	uv run pytest -q
 
 smoke:  ## solve one image via the CLI (SAMPLE=path)
-	uv run python -m mathsolver.cli $(SAMPLE) --brief
+	uv run python -m cli $(SAMPLE) --brief
 
 check-format:  ## run the prompt on data/samples, report format/answers
 	uv run python scripts/check_format.py

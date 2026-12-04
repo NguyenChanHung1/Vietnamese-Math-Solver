@@ -4,10 +4,10 @@ from __future__ import annotations
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
-from mathsolver import __version__
-from mathsolver.core.config import Settings
-from mathsolver.models.health import HealthResponse, InfoResponse
-from mathsolver.services.prompts import PROMPT_VERSION
+from core.config import APP_VERSION as __version__
+from core.config import Settings
+from models.health import HealthResponse, InfoResponse
+from services.prompts import PROMPT_VERSION
 
 router = APIRouter(tags=["ops"])
 
