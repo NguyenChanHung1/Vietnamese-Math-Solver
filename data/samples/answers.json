@@ -1,0 +1,72 @@
+[
+  {
+    "id": "print_01",
+    "file": "print_01.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "6"
+  },
+  {
+    "id": "print_02",
+    "file": "print_02.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "\\frac{19}{12}"
+  },
+  {
+    "id": "print_03",
+    "file": "print_03.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "x=2, x=3"
+  },
+  {
+    "id": "print_04",
+    "file": "print_04.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "39"
+  },
+  {
+    "id": "print_05",
+    "file": "print_05.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "8"
+  },
+  {
+    "id": "print_06",
+    "file": "print_06.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "x=7, y=3"
+  },
+  {
+    "id": "print_07",
+    "file": "print_07.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "4"
+  },
+  {
+    "id": "print_08",
+    "file": "print_08.png",
+    "type": "print",
+    "source": "synthetic",
+    "gt_answer": "40"
+  },
+  {
+    "id": "geo_01",
+    "file": "geo_01.png",
+    "type": "geometry",
+    "source": "synthetic",
+    "gt_answer": "5"
+  },
+  {
+    "id": "geo_02",
+    "file": "geo_02.png",
+    "type": "geometry",
+    "source": "synthetic",
+    "gt_answer": "78.5"
+  }
+]
