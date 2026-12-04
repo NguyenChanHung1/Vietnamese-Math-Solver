@@ -22,4 +22,6 @@ api:
   host: 0.0.0.0
   port: 8080
   max_upload_mb: 10
-  max_concurrency: 2
+  max_concurrency: 4      # = vLLM --max-num-seqs; 5 parallel solves: slowest 11.6s at 4 vs 20.5s at 2
+  queue_timeout_s: 30     # wait for a slot, then 503 server_busy
+  log_level: INFO

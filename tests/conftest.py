@@ -1,4 +1,5 @@
 """Shared fakes: an OpenAI-compatible VLM server built on httpx.MockTransport."""
+import asyncio
 import io
 import json
 
@@ -16,11 +17,14 @@ MODEL = "Qwen2.5-VL-3B-Instruct"
 class FakeVLM:
     """Configurable fake server. Records request bodies in .requests."""
 
-    def __init__(self, text: str = GOOD_OUTPUT, finish: str = "stop", up: bool = True, status: int = 200):
-        self.text, self.finish, self.up, self.status = text, finish, up, status
+    def __init__(self, text: str = GOOD_OUTPUT, finish: str = "stop", up: bool = True, status: int = 200,
+                 delay_s: float = 0.0):
+        self.text, self.finish, self.up, self.status, self.delay_s = text, finish, up, status, delay_s
         self.requests: list[dict] = []
 
-    def handler(self, req: httpx.Request) -> httpx.Response:
+    async def handler(self, req: httpx.Request) -> httpx.Response:
+        if self.delay_s and not req.url.path.endswith("/models"):
+            await asyncio.sleep(self.delay_s)
         if not self.up:
             raise httpx.ConnectError("refused")
         if req.url.path.endswith("/models"):

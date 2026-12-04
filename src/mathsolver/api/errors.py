@@ -1,4 +1,4 @@
-"""Uniform error responses: {"error": {"code": ..., "message": ...}}.
+"""Uniform error responses: {"error": {"code": ..., "message": ...}, "request_id": ...}.
 
 | status | code               | meaning for the client                          |
 |--------|--------------------|-------------------------------------------------|
@@ -8,6 +8,7 @@
 | 422    | validation_error   | malformed request (missing field, bad form)     |
 | 502    | vlm_error          | model server rejected the request               |
 | 503    | vlm_unavailable    | model server down or busy -> retry later        |
+| 503    | server_busy        | concurrency limit reached, queue wait timed out |
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from mathsolver.api.observability import request_id_var
 from mathsolver.preprocess import ImageDecodeError
 from mathsolver.vlm.client import VLMError, VLMUnavailable
 
@@ -26,7 +28,8 @@ class APIError(Exception):
 
 
 def error_response(status: int, code: str, message: str, headers: dict[str, str] | None = None) -> JSONResponse:
-    return JSONResponse({"error": {"code": code, "message": message}}, status_code=status, headers=headers)
+    body = {"error": {"code": code, "message": message}, "request_id": request_id_var.get()}
+    return JSONResponse(body, status_code=status, headers=headers)
 
 
 def register_error_handlers(app: FastAPI) -> None:

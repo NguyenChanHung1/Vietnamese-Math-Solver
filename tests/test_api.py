@@ -118,3 +118,66 @@ def test_vlm_rejects_502(make_client):
     with make_client(FakeVLM(status=400)) as c:
         r = _post(c, png_bytes())
     assert r.status_code == 502 and r.json()["error"]["code"] == "vlm_error"
+
+
+# ---------- task 2.3: request ids, logging, concurrency limit ----------
+
+import asyncio  # noqa: E402
+import json  # noqa: E402
+import logging  # noqa: E402
+
+import httpx  # noqa: E402
+
+from mathsolver.api.observability import JSONFormatter, request_id_var  # noqa: E402
+
+
+def test_request_id_in_header_body_and_errors(make_client):
+    with make_client() as c:
+        ok = _post(c, png_bytes())
+        err = _post(c, b"junk")
+        mine = c.get("/health", headers={"X-Request-ID": "mobile-abc_123"})
+        evil = c.get("/health", headers={"X-Request-ID": "x" * 100 + "<script>"})
+    assert ok.headers["x-request-id"] == ok.json()["request_id"]
+    assert err.json()["request_id"] == err.headers["x-request-id"]
+    assert mine.headers["x-request-id"] == "mobile-abc_123"  # client id kept for correlation
+    assert evil.headers["x-request-id"] != "x" * 100 + "<script>"  # unsafe id replaced
+
+
+def test_json_log_line_carries_request_id_and_fields():
+    token = request_id_var.set("rid42")
+    try:
+        rec = logging.LogRecord("mathsolver", logging.INFO, __file__, 1, "solve", None, None)
+        rec.fields = {"vlm_ms": 6200.5, "format_ok": True}
+        line = json.loads(JSONFormatter().format(rec))
+    finally:
+        request_id_var.reset(token)
+    assert line["event"] == "solve" and line["request_id"] == "rid42"
+    assert line["vlm_ms"] == 6200.5 and line["format_ok"] is True
+
+
+async def test_concurrency_limit_queues_then_rejects(settings):
+    settings.api.max_concurrency = 1
+    settings.api.queue_timeout_s = 0.2
+    fake = FakeVLM(delay_s=0.5)
+    app = create_app(settings, client=fake.client(settings))
+    files = {"image": ("p.png", png_bytes(), "image/png")}
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://api") as c:
+            r1, r2 = await asyncio.gather(c.post("/v1/solve", files=files), c.post("/v1/solve", files=files))
+    codes = sorted([r1.status_code, r2.status_code])
+    assert codes == [200, 503]
+    busy = r1 if r1.status_code == 503 else r2
+    assert busy.json()["error"]["code"] == "server_busy"
+    assert busy.headers["retry-after"] == "5"
+
+
+async def test_queued_request_waits_for_slot(settings):
+    settings.api.max_concurrency = 1
+    settings.api.queue_timeout_s = 5
+    app = create_app(settings, client=FakeVLM(delay_s=0.2).client(settings))
+    files = {"image": ("p.png", png_bytes(), "image/png")}
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://api") as c:
+            rs = await asyncio.gather(*[c.post("/v1/solve", files=files) for _ in range(3)])
+    assert [r.status_code for r in rs] == [200, 200, 200]

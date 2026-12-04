@@ -55,7 +55,9 @@ class APIConfig(BaseModel):
     host: str = "0.0.0.0"
     port: int = 8080
     max_upload_mb: int = 10
-    max_concurrency: int = 2
+    max_concurrency: int = 4
+    queue_timeout_s: float = 30.0  # wait this long for a free slot, then 503 server_busy
+    log_level: str = "INFO"
 
 
 class Settings(BaseSettings):
