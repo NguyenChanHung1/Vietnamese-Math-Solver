@@ -4,6 +4,7 @@ import json
 
 import httpx
 import pytest
+from services.prompts import PROMPT_VERSION
 from PIL import Image
 
 from core.config import Settings, VLMConfig
@@ -50,7 +51,7 @@ async def test_contract_fields_and_values():
     assert r.steps == ["1. Ta có $2 + 3 = 5$."]
     assert r.ocr is None and r.timing.ocr_ms == 0
     assert r.usage.prompt_tokens == 900
-    assert r.model.prompt_version == "v4"
+    assert r.model.prompt_version == PROMPT_VERSION
     assert r.timing.total_ms >= r.timing.vlm_ms
     # the image sent to the model was downscaled to max_side
     url = seen[0]["messages"][1]["content"][0]["image_url"]["url"]

@@ -15,7 +15,7 @@ import json
 from collections.abc import Sequence
 from typing import Any
 
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v7"
 
 # History (10 synthetic samples, one greedy run each, scripts/check_format.py; outputs kept in
 # outputs/format_check/<version>/):
@@ -28,6 +28,8 @@ PROMPT_VERSION = "v4"
 #    Vietnamese steps 9/10.
 # v5 everything in Vietnamese incl. <think>: format 9/10, answers 8/10 (wrong integral, limit).
 # v6 Vietnamese instructions, English <think>: format 9/10, answers 10/10, Vietnamese 7/10.
+# v7 v4 + multiple-choice rule (box only the option letter). On 40 ViExam questions v4 boxed
+#    the value instead of the letter 26/40 times ("(-1; -4)", "462\\pi"): accuracy 7.5%.
 # Revisit after SFT, which trains the output language directly.
 # The worked example is deliberately unlike data/samples to avoid leaking eval answers.
 SYSTEM_PROMPT = r"""You are a careful math teacher. The user sends a photo of a math problem. Solve it.
@@ -37,6 +39,8 @@ Your reply has exactly 4 parts, in this order:
 2. <think>...</think>: your reasoning and a check of the result, ALWAYS in English. Always close it with </think>.
 3. The solution as numbered steps (1., 2., 3., ...), written for a student, AFTER </think>.
 4. A last line with only \boxed{final answer}: simplified, no units; several values separated by commas.
+
+Multiple choice: if the problem lists options A, B, C, D, copy all options into <problem>, compare your result with each option in <think>, and the last line is ONLY the letter of the correct option, e.g. \boxed{B}. Never box the value itself.
 
 Write parts 1 and 3 in the same language as the problem (only <think> is in English). Use every given value; never invent values.
 
@@ -56,7 +60,7 @@ Half the perimeter is 28. Let the width be a, so the length is a + 6 and 2a + 6 
 USER_INSTRUCTION = (
     "Solve the math problem in the image. Reminder: <think> in English; <problem> and the "
     "numbered steps in the language of the problem (Vietnamese problem -> "
-    "các bước giải viết bằng tiếng Việt)."
+    "các bước giải viết bằng tiếng Việt). If there are options A-D, box only the letter."
 )
 
 OCR_HINT_TEMPLATE = (

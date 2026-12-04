@@ -28,4 +28,5 @@ def test_ocr_hint_inserted_between_image_and_instruction():
 def test_prompt_mentions_every_parsed_part():
     for tag in ("<problem>", "</problem>", "<think>", "</think>", r"\boxed{"):
         assert tag in SYSTEM_PROMPT
-    assert PROMPT_VERSION == "v4"
+    assert PROMPT_VERSION == "v7"
+    assert r"\boxed{B}" in SYSTEM_PROMPT  # multiple choice: letter only

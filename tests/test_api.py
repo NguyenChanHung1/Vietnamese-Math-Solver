@@ -1,4 +1,5 @@
 import pytest
+from services.prompts import PROMPT_VERSION
 from fastapi.testclient import TestClient
 
 from conftest import FakeVLM, png_bytes
@@ -28,7 +29,7 @@ def test_solve_returns_contract(make_client):
     assert body["final_answer"] == "5"
     assert body["format_ok"] is True
     assert body["problem"] == "Tính $2+3$"
-    assert body["model"]["prompt_version"] == "v4"
+    assert body["model"]["prompt_version"] == PROMPT_VERSION
 
 
 def test_use_ocr_form_field(make_client):
@@ -56,7 +57,7 @@ def test_info(make_client):
     with make_client(ocr=FakeOCR()) as c:
         info = c.get("/v1/info").json()
     assert info["model"] == "Qwen2.5-VL-3B-Instruct"
-    assert info["prompt_version"] == "v4"
+    assert info["prompt_version"] == PROMPT_VERSION
     assert info["ocr_engine"] == "fake-ocr"
     assert info["max_side"] == 1024
 
