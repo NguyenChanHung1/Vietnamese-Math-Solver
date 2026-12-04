@@ -85,11 +85,25 @@ async def test_health():
     assert not await _client(down).health()
 
 
-async def test_stream_yields_deltas():
-    def chunk(text):
+async def test_stream_yields_deltas_then_final_response():
+    def chunk(text=None, finish=None, usage=None):
         return {"id": "x", "object": "chat.completion.chunk", "created": 0, "model": "m",
-                "choices": [{"index": 0, "delta": {"content": text}, "finish_reason": None}]}
+                "choices": [] if usage else [{"index": 0, "delta": {"content": text} if text else {},
+                                              "finish_reason": finish}],
+                **({"usage": usage} if usage else {})}
 
-    body = "".join(f"data: {json.dumps(chunk(t))}\n\n" for t in ["Hel", "lo"]) + "data: [DONE]\n\n"
-    c = _client(lambda r: httpx.Response(200, text=body, headers={"content-type": "text/event-stream"}))
-    assert [d async for d in c.stream([{"role": "user", "content": "hi"}])] == ["Hel", "lo"]
+    events = [chunk("Hel"), chunk("lo"), chunk(finish="length"),
+              chunk(usage={"prompt_tokens": 5, "completion_tokens": 2, "total_tokens": 7})]
+    body = "".join(f"data: {json.dumps(e)}\n\n" for e in events) + "data: [DONE]\n\n"
+    seen = {}
+
+    def handler(r):
+        seen.update(json.loads(r.content))
+        return httpx.Response(200, text=body, headers={"content-type": "text/event-stream"})
+
+    out = [d async for d in _client(handler).stream([{"role": "user", "content": "hi"}])]
+    assert out[:2] == ["Hel", "lo"]
+    final = out[-1]
+    assert final.text == "Hello" and final.truncated
+    assert (final.prompt_tokens, final.completion_tokens) == (5, 2)
+    assert seen["stream_options"] == {"include_usage": True}

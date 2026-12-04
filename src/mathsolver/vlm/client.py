@@ -84,19 +84,42 @@ class VLMClient:
             latency_ms=(time.perf_counter() - t0) * 1000,
         )
 
-    async def stream(self, messages: list[dict[str, Any]], **overrides: Any) -> AsyncIterator[str]:
-        """Yield text deltas (used later by the SSE endpoint, task 2.4)."""
+    async def stream(self, messages: list[dict[str, Any]], **overrides: Any) -> AsyncIterator[str | VLMResponse]:
+        """Yield text deltas (str), then exactly one final VLMResponse with the full text and usage."""
+        t0 = time.perf_counter()
+        parts: list[str] = []
+        model, finish, usage = self.model, None, None
         try:
             s = await self._client.chat.completions.create(
-                model=self.model, messages=messages, stream=True, **self._sampling(overrides)
+                model=self.model, messages=messages, stream=True,
+                stream_options={"include_usage": True}, **self._sampling(overrides),
             )
             async for chunk in s:
-                if chunk.choices and chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
+                model = chunk.model or model
+                if chunk.usage:
+                    usage = chunk.usage
+                if not chunk.choices:
+                    continue
+                choice = chunk.choices[0]
+                if choice.finish_reason:
+                    finish = choice.finish_reason
+                if choice.delta and choice.delta.content:
+                    parts.append(choice.delta.content)
+                    yield choice.delta.content
         except (openai.APIConnectionError, openai.APITimeoutError) as e:
             raise VLMUnavailable(f"VLM server unreachable at {self.cfg.base_url}: {e}") from e
         except openai.APIStatusError as e:
+            if e.status_code >= 500:
+                raise VLMUnavailable(f"VLM server error {e.status_code}: {e.message}") from e
             raise VLMError(f"VLM rejected request ({e.status_code}): {e.message}") from e
+        yield VLMResponse(
+            text="".join(parts),
+            model=model,
+            finish_reason=finish,
+            prompt_tokens=usage.prompt_tokens if usage else 0,
+            completion_tokens=usage.completion_tokens if usage else 0,
+            latency_ms=(time.perf_counter() - t0) * 1000,
+        )
 
     async def health(self) -> bool:
         """True if the server is up and serves the configured model id."""
