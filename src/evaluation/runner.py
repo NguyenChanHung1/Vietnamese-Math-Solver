@@ -4,11 +4,16 @@ Every prediction is appended to results/<run>/predictions.jsonl as soon as it fi
 long run can be interrupted and resumed (already-scored ids are skipped). summary.json and
 report.md are rewritten at the end; results/ablation.md compares all runs.
 
+Two accuracies for multiple choice (evaluation.options):
+  strict   the model boxed the correct letter
+  solved   strict, or the boxed value equals exactly one option and it is the correct one
+           ("accuracy" in summaries is solved; open questions count the same in both)
+
 Outcome of one question (exactly one):
-  correct      answer matches the reference (services.answer_match)
+  correct      answer matches the reference (services.answer_match / the option letter)
   wrong        an answer was given and it is wrong
   not_choice   multiple choice, but the boxed answer names no option letter and its value
-               matches none of the options the model transcribed (evaluation.options)
+               matches none of the options (dataset options, else the model's transcription)
   no_answer    no \\boxed{} answer could be parsed
   truncated    hit max_tokens before answering (usually a reasoning loop)
   error        the VLM request failed
@@ -26,7 +31,7 @@ from typing import Any
 
 from core.config import PROJECT_ROOT, Settings
 from evaluation.dataset import EvalItem
-from evaluation.options import option_for_value
+from evaluation.options import extract_options, option_for_value
 from services.answer_match import answers_match, choice_letter
 from services.prompts import PROMPT_VERSION
 from services.solver import OCREngine, SolverPipeline
@@ -85,8 +90,10 @@ def outcome(
         return ("truncated" if truncated else "no_answer"), None, None
     if item.format == "mcq":
         letter, method = choice_letter(final_answer), "choice"
-        if letter is None:
-            letter, method = option_for_value(final_answer, problem), "option_value"
+        if letter is None and item.options:
+            letter, method = option_for_value(final_answer, item.options), "option_value"
+        elif letter is None:  # no dataset options: fall back to the model's own transcription
+            letter, method = option_for_value(final_answer, extract_options(problem)), "option_value_model"
         if letter is None:
             return "not_choice", None, None
         return ("correct" if letter == item.gt_answer.upper() else "wrong"), method, letter
@@ -146,10 +153,8 @@ async def run_eval(
     pred_path = out_dir / "predictions.jsonl"
     done = load_done(pred_path)
     by_id = {x.id: x for x in items}
-    for rid, rec in done.items():  # re-score saved outputs: scoring rules may have changed, the outputs did not
-        if rid in by_id:
-            out, method, letter = outcome(by_id[rid], rec.get("pred"), rec.get("truncated", False), rec.get("problem"))
-            rec.update(outcome=out, match_method=method, pred_choice=letter)
+    # Re-score saved outputs: the scoring rules or labels may have changed, the outputs did not.
+    done = {rid: _rescore_record(by_id[rid], rec) if rid in by_id else rec for rid, rec in done.items()}
     # Rewrite without the failed records so the file holds one line per id.
     pred_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in done.values()), encoding="utf-8")
     todo = [x for x in items if x.id not in done]
@@ -183,17 +188,46 @@ async def run_eval(
     if progress and todo:
         print()
 
-    wanted = {x.id for x in items}
     records = [done[x.id] for x in items if x.id in done]
-    assert {r["id"] for r in records} == wanted
-    summary = summarize(records)
-    summary.update({
+    assert {r["id"] for r in records} == {x.id for x in items}
+    meta = {
         "run": out_dir.name, "config": cfg.name, "prompt_version": PROMPT_VERSION,
         "model": settings.vlm.model, "adapter": settings.vlm.adapter,
         "max_side": settings.preprocess.max_side, "use_ocr": cfg.use_ocr,
         "ocr_engine": getattr(ocr, "name", None), "sampling": settings.vlm.sampling.model_dump(),
         "concurrency": concurrency,
-    })
+    }
+    return _write_summary(out_dir, records, meta)
+
+
+def _rescore_record(item: EvalItem, rec: dict) -> dict:
+    if rec["outcome"] == "error":
+        return rec
+    out, method, letter = outcome(item, rec.get("pred"), rec.get("truncated", False), rec.get("problem"))
+    return {**rec, "outcome": out, "match_method": method, "pred_choice": letter}
+
+
+def rescore(out_dir: Path, items: list[EvalItem]) -> dict[str, Any]:
+    """Score a finished run again from its saved outputs (no generation), keeping its settings.
+
+    Use after the scoring rules or the labels (e.g. options) change.
+    """
+    by_id = {x.id: x for x in items}
+    pred_path = out_dir / "predictions.jsonl"
+    recs = [json.loads(line) for line in pred_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    missing = [r["id"] for r in recs if r["id"] not in by_id]
+    if missing:
+        raise ValueError(f"{len(missing)} predictions have no label, e.g. {missing[0]}")
+    recs = [_rescore_record(by_id[r["id"]], r) for r in recs]
+    pred_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), encoding="utf-8")
+    old = json.loads((out_dir / "summary.json").read_text())
+    meta = {k: old.get(k) for k in ("run", "config", "prompt_version", "model", "adapter", "max_side",
+                                     "use_ocr", "ocr_engine", "sampling", "concurrency")}
+    return _write_summary(out_dir, recs, meta)
+
+
+def _write_summary(out_dir: Path, records: list[dict], meta: dict[str, Any]) -> dict[str, Any]:
+    summary = {**summarize(records), **meta}
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     (out_dir / "report.md").write_text(render_report(summary, records))
     return summary
@@ -206,10 +240,16 @@ def _pct(values: list[float], q: float) -> float | None:
     return v[min(len(v) - 1, int(q * len(v)))]
 
 
+def _is_strict(r: dict) -> bool:
+    return r["outcome"] == "correct" and not str(r.get("match_method") or "").startswith("option_value")
+
+
 def _acc(records: list[dict]) -> dict[str, Any]:
     n = len(records)
     c = sum(r["outcome"] == "correct" for r in records)
-    return {"n": n, "correct": c, "accuracy": round(c / n, 4) if n else None}
+    st = sum(map(_is_strict, records))
+    return {"n": n, "correct": c, "accuracy": round(c / n, 4) if n else None,
+            "strict_correct": st, "strict_accuracy": round(st / n, 4) if n else None}
 
 
 def summarize(records: list[dict]) -> dict[str, Any]:
@@ -223,10 +263,12 @@ def summarize(records: list[dict]) -> dict[str, Any]:
     return {
         **_acc(records),
         "outcomes": dict(Counter(r["outcome"] for r in records).most_common()),
-        # MCQ answers whose letter came from matching the boxed value to a transcribed option
-        "option_value_mapped": {"n": sum(r.get("match_method") == "option_value" for r in records),
-                                "correct": sum(r.get("match_method") == "option_value" and r["outcome"] == "correct"
-                                               for r in records)},
+        # MCQ answers boxed as a value; letter found via dataset options / the model's transcription
+        "option_value_mapped": {
+            src: {"n": sum(r.get("match_method") == m for r in records),
+                  "correct": sum(r.get("match_method") == m and r["outcome"] == "correct" for r in records)}
+            for src, m in (("dataset", "option_value"), ("model", "option_value_model"))
+        },
         "by": {k: {v: _acc(rs) for v, rs in sorted(g.items())} for k, g in groups.items()},
         "format_ok_rate": round(sum(r["format_ok"] for r in ok) / len(ok), 4) if ok else None,
         "latency_ms": {"p50": _pct(total, 0.5), "p95": _pct(total, 0.95)},
@@ -247,18 +289,20 @@ def render_report(s: dict[str, Any], records: list[dict]) -> str:
         f"# Eval `{s['run']}`", "",
         f"config `{s['config']}` · prompt {s['prompt_version']} · model {s['model']}"
         f"{' + ' + s['adapter'] if s['adapter'] else ''} · max_side {s['max_side']} · OCR {s['ocr_engine'] or 'off'}", "",
-        f"**Accuracy {s['correct']}/{s['n']} = {s['accuracy']:.1%}** · format_ok {_f(s['format_ok_rate'], '.1%')} · "
+        f"**Solved {s['correct']}/{s['n']} = {s['accuracy']:.1%}** · strict (letter boxed) "
+        f"{s['strict_correct']}/{s['n']} = {s['strict_accuracy']:.1%} · format_ok {_f(s['format_ok_rate'], '.1%')} · "
         f"latency p50 {_f(lat['p50'], '.1f', 1000)}s, p95 {_f(lat['p95'], '.1f', 1000)}s · "
         f"{_f(s['completion_tokens_mean'], '.0f')} tokens/answer", "",
-        f"{s['option_value_mapped']['n']} MCQ answers were boxed as a value and mapped to an option "
-        f"({s['option_value_mapped']['correct']} correct; strict letter-only accuracy "
-        f"{(s['correct'] - s['option_value_mapped']['correct']) / s['n']:.1%})", "",
+        "MCQ answers boxed as a value and mapped to an option: "
+        + ", ".join(f"{v['n']} via {k} options ({v['correct']} correct)" for k, v in s["option_value_mapped"].items()),
+        "",
         "| outcome | n |", "|---|---|", *[f"| {k} | {v} |" for k, v in s["outcomes"].items()], "",
     ]
     for key, groups in s["by"].items():
         if len(groups) > 1:
-            lines += [f"| {key} | n | accuracy |", "|---|---|---|",
-                      *[f"| {g} | {a['n']} | {a['accuracy']:.1%} |" for g, a in groups.items()], ""]
+            lines += [f"| {key} | n | solved | strict |", "|---|---|---|---|",
+                      *[f"| {g} | {a['n']} | {a['accuracy']:.1%} | {a['strict_accuracy']:.1%} |"
+                        for g, a in groups.items()], ""]
     if s["mcq_pred_letters"]:
         lines += [f"MCQ letters predicted {s['mcq_pred_letters']} vs gold {s['mcq_gold_letters']}", ""]
     bad = [r for r in records if r["outcome"] in ("not_choice", "no_answer", "truncated", "error")][:15]
@@ -275,11 +319,11 @@ def ablation_table(results_dir: Path = RESULTS_DIR) -> str:
         s = json.loads(p.read_text())
         rows.append(
             f"| {s['run']} | {s['config']} | {s['prompt_version']} | {s['max_side']} | {s['n']} | "
-            f"**{s['accuracy']:.1%}** | {_f(s['format_ok_rate'], '.1%')} | "
+            f"**{s['accuracy']:.1%}** | {s['strict_accuracy']:.1%} | {_f(s['format_ok_rate'], '.1%')} | "
             f"{s['outcomes'].get('not_choice', 0) + s['outcomes'].get('no_answer', 0) + s['outcomes'].get('truncated', 0)} | "
             f"{_f(s['latency_ms']['p50'], '.1f', 1000)}s / {_f(s['latency_ms']['p95'], '.1f', 1000)}s |"
         )
     head = ["# Ablation", "",
-            "| run | config | prompt | max_side | n | accuracy | format_ok | unanswered | latency p50 / p95 |",
-            "|---|---|---|---|---|---|---|---|---|"]
+            "| run | config | prompt | max_side | n | solved | strict | format_ok | unanswered | latency p50 / p95 |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
     return "\n".join(head + rows) + "\n"

@@ -24,6 +24,7 @@ class EvalItem(BaseModel):
     lang: str = "vi"
     gt_answer: str = Field(min_length=1)
     gt_problem: str | None = None
+    options: dict[str, str] | None = None  # MCQ options A-D as printed (scripts/extract_options.py)
     meta: dict = Field(default_factory=dict)
 
     def image_path(self, root: Path) -> Path:

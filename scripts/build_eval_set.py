@@ -11,7 +11,8 @@ Output:
 
 labels.jsonl fields: id, image, source, format (mcq|open), medium (print|photo|handwritten),
 lang, gt_answer, gt_problem (transcription, null when unknown), meta.
-Rows from other sources already in labels.jsonl (e.g. your own photos, source "real") are kept.
+Rows from other sources already in labels.jsonl (e.g. your own photos, source "real") are kept,
+and so are "options" (scripts/extract_options.py) and "gt_problem" added to ViExam rows later.
 
 ViExam is an evaluation benchmark: never train on it (Phase 4 must de-duplicate against it).
 
@@ -118,8 +119,15 @@ async def main() -> None:
     labels_path = OUT / "labels.jsonl"
     kept = []
     if labels_path.exists():
-        kept = [json.loads(line) for line in labels_path.read_text().splitlines() if line.strip()]
-        kept = [x for x in kept if x.get("source") != "viexam"]
+        old_rows = [json.loads(line) for line in labels_path.read_text().splitlines() if line.strip()]
+        # Fields added after the build (scripts/extract_options.py, hand fixes) survive a rebuild.
+        added = {x["id"]: x for x in old_rows if x.get("source") == "viexam"}
+        for lab in labels:
+            prev = added.get(lab["id"], {})
+            for key in ("options", "gt_problem"):
+                if prev.get(key):
+                    lab[key] = prev[key]
+        kept = [x for x in old_rows if x.get("source") != "viexam"]
     with labels_path.open("w", encoding="utf-8") as f:
         for x in kept + labels:
             f.write(json.dumps(x, ensure_ascii=False) + "\n")
