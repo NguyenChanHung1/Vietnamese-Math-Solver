@@ -160,3 +160,19 @@ async def test_boxed_values_and_rescore(eval_dir, settings, tmp_path):
     assert (rec["gt_answer"], rec["gt_letter"], rec["pred_choice"]) == ("(4;5)", "B", "C")  # labels refreshed
     assert s["prompt_version"] == "v7" and s["run"] == "run"  # settings of the original run kept
     assert "Accuracy 2/3" in (out / "report.md").read_text()
+
+
+@pytest.mark.parametrize(
+    "value, options, hits",
+    [
+        (r"\frac{9}{2}", {"A": r"I=\frac{9}{2}", "B": "8", "C": "1", "D": "2"}, ["A"]),  # "X =" prefix
+        (r"2\sqrt{3}", {"A": "1", "B": r"2\sqrt{3}\left(cm\right)", "C": "3", "D": "4"}, ["B"]),  # unit
+        (r"\frac{140}{3}", {"A": r"\frac{160}{3} cm^2", "B": r"\frac{140}{3} cm^2", "C": "1", "D": "2"}, ["B"]),
+        # degrees: as math 90^{0} = 1, which must not match the option "1"
+        ("90^{0}", {"A": "1", "B": "30°", "C": "45°", "D": r"90^{\circ}"}, ["D"]),
+        ("x + m", {"A": "x", "B": "x + m", "C": "m", "D": "2"}, ["B"]),  # the parameter m is not a unit
+    ],
+)
+def test_matching_ignores_units_prefixes_and_degree_marks(value, options, hits):
+    from evaluation.options import matching_options
+    assert matching_options(value, options) == hits

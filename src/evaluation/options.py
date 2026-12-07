@@ -67,9 +67,33 @@ def gold_letters(options: dict[str, str], gt_letter: str) -> set[str]:
     return {gt_letter} | {k for k, v in options.items() if _norm(v) == _norm(options[gt_letter])}
 
 
+# "I = 9/2", "V = a^3": a single-letter left-hand side in front of the value
+_LHS = re.compile(r"^\s*[A-Za-z](?:_\{?\w+\}?)?\s*=\s*(?=[^=]*$)")
+# trailing unit: "(cm)", "\\left(cm\\right)", "\\text{ lít}", " cm^2". A bare "m" only inside
+# brackets or \\text (otherwise "2m" or "x + m" would lose the parameter m).
+_U = r"(?:cm|dm|mm|km|m|lít|lit|đvdt|đvtt)(?:\s*\^\s*\{?\s*[23]\s*\}?)?"
+_U_WORD = r"(?:cm|dm|mm|km|lít|lit|đvdt|đvtt)(?:\s*\^\s*\{?\s*[23]\s*\}?)?"
+_UNIT = re.compile(
+    rf"(?:\s*\\left\(\s*{_U}\s*\\right\)|\s*\(\s*{_U}\s*\)|\s*\\(?:text|mathrm)\{{\s*{_U}\s*\}}"
+    rf"|(?:\s+|\\,\s*){_U_WORD})\s*\.?$")
+
+
+def _bare(s: str) -> str:
+    """The value without degree marks, a "X =" prefix or a unit: "I=\\frac{9}{2}" -> "\\frac{9}{2}"."""
+    s = _DEGREE.sub("", s.strip())
+    s = _UNIT.sub("", s)
+    return _LHS.sub("", s).strip()
+
+
+def _equal(value: str, option: str) -> bool:
+    # Degrees first: as math, 90^{0} would be 90 to the power 0 = 1.
+    a, b = _bare(value), _bare(option)
+    return bool(a) and bool(b) and (_norm(a) == _norm(b) or answers_match(a, b).correct)
+
+
 def matching_options(value: str, options: dict[str, str]) -> list[str]:
-    """Letters of all options equal to `value`."""
-    return [k for k, v in options.items() if answers_match(value, v).correct]
+    """Letters of all options equal to `value` (ignoring units, degree marks and a "X =" prefix)."""
+    return [k for k, v in options.items() if _equal(value, v)]
 
 
 def option_for_value(value: str, options: dict[str, str]) -> str | None:
