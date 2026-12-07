@@ -2,10 +2,19 @@
 
 Photo of a math problem → Qwen2.5-VL-3B (self-hosted with vLLM) → step-by-step solution in Vietnamese + a `\boxed{}` answer.
 
-```
-Image ──► FastAPI :8080 ──► preprocess (EXIF, ≤1024px) ──► [OCR, optional] ──► vLLM :8001 (Qwen2.5-VL-3B, BF16)
-                                                                                  │
-JSON / SSE ◄── parse <problem> · <think> · steps · \boxed{} ◄─────────────────────┘
+```mermaid
+flowchart LR
+    img([Image]) --> api["FastAPI :8080"]
+    subgraph solver["SolverPipeline"]
+        direction LR
+        pre["Preprocess<br/>EXIF · ≤1024px"] --> ocr["OCR<br/>(optional)"]
+        parse["Parse<br/>problem · think · steps · boxed"]
+    end
+    api --> pre
+    ocr --> vlm[("vLLM :8001<br/>Qwen2.5-VL-3B · BF16")]
+    vlm --> parse
+    parse --> out([JSON / SSE])
+    style ocr stroke-dasharray: 4 4
 ```
 
 ## Quick start
