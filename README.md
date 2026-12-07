@@ -102,10 +102,12 @@ schema (answers are always **values**, never letters), removes overlaps with the
 |---|---|---|---|
 | train | Vietnamese GSM8K (train) + Vietnamese-MATH (train, minus 5%) | 13,777 | training |
 | val | Vietnamese GSM8K (val) + 5% of Vietnamese-MATH per subject | 1,114 | tracking overfitting (same distribution as train) |
-| dev | Vietnamese national exams 2017–2021 (Vietnamese-Entrance-Exam, math) | 186 | checkpoint selection (close to ViExam's distribution) |
+| dev | Vietnamese national exams 2017–2021 (Vietnamese-Entrance-Exam, math) | 182 | checkpoint selection (close to ViExam's distribution) |
 
 78 Vietnamese GSM8K problems are dropped because the translation carries more after a line break (the
-translator's solution or an English back-translation): an image of them would show the answer.
+translator's solution or an English back-translation): an image of them would show the answer. In the national-exam
+set, LaTeX damaged by escaping (`\big` stored as a backspace + `ig`, `\frac` as a form feed + `rac`, doubled
+backslashes) is repaired, and 4 problems that hold terminal colour codes are dropped.
 
 ViExam is used only for the final score. Deduplication ([training/dedup.py](src/training/dedup.py)) compares each question
 with the model's transcriptions of the ViExam questions (`data/eval/transcripts.jsonl`) and with their option sets: a pair

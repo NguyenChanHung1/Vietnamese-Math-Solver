@@ -65,12 +65,12 @@
   },
   {
    "item_id": "thptqg_14d60c5fc51c",
-   "ref_id": "viexam_Math_0020_test_004_question_30_page_4_key_C_vqa#0",
-   "containment": 0.556,
+   "ref_id": "viexam_Math_0315_test_062_question_42_page_5_key_B_vqa#0",
+   "containment": 0.567,
    "same_options": false,
-   "shorter": 90,
+   "shorter": 97,
    "dropped": false,
-   "text": "Cho khối lăng trụ tam giác đều $ABC.A'B'C'$ có cạnh bên bằng $2a$, góc giữa hai mặt phẳng $(A'BC)$ và $(ABC)$ bằng $60^\text{}$. Thể tích của khối lăng trụ đã cho bằng"
+   "text": "Cho khối lăng trụ tam giác đều $ABC.A'B'C'$ có cạnh bên bằng $2a$, góc giữa hai mặt phẳng $(A'BC)$ và $(ABC)$ bằng $60^\\text{}$. Thể tích của khối lăng trụ đã cho bằng"
   },
   {
    "item_id": "thptqg_3b1df1fbdc1d",
@@ -79,7 +79,7 @@
    "same_options": false,
    "shorter": 96,
    "dropped": false,
-   "text": "Cho hàm số $f(x)=x^4-32x^2+4$. Có bao nhiêu giá trị nguyên của tham số $m$ sao cho ứng với mỗi $m$, tổng giá trị các nghiệm phân biệt thuộc khoảng $(-4 ; 1)$ của phương trình $f\\\\left(x^2+4x+5\\\\right)"
+   "text": "Cho hàm số $f(x)=x^4-32x^2+4$. Có bao nhiêu giá trị nguyên của tham số $m$ sao cho ứng với mỗi $m$, tổng giá trị các nghiệm phân biệt thuộc khoảng $(-4 ; 1)$ của phương trình $f\\left(x^2+4x+5\\right)=m"
   },
   {
    "item_id": "thptqg_ff8a3b8cc703",
@@ -169,7 +169,7 @@
    "same_options": false,
    "shorter": 94,
    "dropped": false,
-   "text": "Cho hình chóp $S.ABC$ có đáy là tam giác đều cạnh $4a$, $SA$ vuông góc với mặt phẳng đáy, góc giữa mặt phẳng $(SBC)$ và mặt đáy bằng $60^\\\\circ$. Diện tích của mặt cầu ngoại tiếp hình chóp $S.ABC$ bằn"
+   "text": "Cho hình chóp $S.ABC$ có đáy là tam giác đều cạnh $4a$, $SA$ vuông góc với mặt phẳng đáy, góc giữa mặt phẳng $(SBC)$ và mặt đáy bằng $60^\\circ$. Diện tích của mặt cầu ngoại tiếp hình chóp $S.ABC$ bằng"
   },
   {
    "item_id": "thptqg_6614a5d249d4",
@@ -233,6 +233,15 @@
    "shorter": 64,
    "dropped": false,
    "text": "Cho hình chóp $S.ABCD$ có tất cả các cạnh bằng nhau. Góc giữa hai đường thẳng $SA$ và $CD$ bằng"
+  },
+  {
+   "item_id": "thptqg_f730706ec1cc",
+   "ref_id": "viexam_Math_0392_test_079_question_43_page_5_key_A_vqa#1",
+   "containment": 0.54,
+   "same_options": false,
+   "shorter": 126,
+   "dropped": false,
+   "text": "Cho khối lăng trụ đứng $ABC.A'B'C'$ có đáy $ABC$ là tam giác vuông cân tại $A$, cạnh bên $AA'=2 a$, góc giữa hai mặt phẳng $\\big(A'BC\\big)$ và $(ABC)$ bằng $60^{\\text{circ}}$. Thể tích của khối lăng t"
   },
   {
    "item_id": "thptqg_7665b6181cee",

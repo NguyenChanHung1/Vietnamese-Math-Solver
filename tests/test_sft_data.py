@@ -1,7 +1,7 @@
 import pytest
 
 from training.dedup import DedupIndex, is_duplicate, normalise, options_key
-from training.sources import from_gsm8k_vi, from_math_vi, from_thptqg
+from training.sources import from_gsm8k_vi, from_math_vi, from_thptqg, repair_latex
 
 
 def test_gsm8k_vi_keeps_answer_and_strips_wrapper():
@@ -78,3 +78,10 @@ def test_same_options_in_any_order_is_duplicate():
 @pytest.mark.parametrize("text", ["", "   "])
 def test_empty_text_has_no_match(text):
     assert DedupIndex(VIEXAM).best("e", text) is None
+
+
+def test_repair_latex_undoes_lost_and_doubled_escapes():
+    assert repair_latex("$2\x08ig|z\x08ig|$, $\x0crac{7}{2}$, $\text{c}$") == r"$2\big|z\big|$, $\frac{7}{2}$, $\text{c}$"
+    assert repair_latex("$60^\\\\circ$, tăng $6\\\\%$") == r"$60^\circ$, tăng $6\%$"
+    assert repair_latex(r"$\begin{cases} x=1 \\ y=2 \end{cases}$") == r"$\begin{cases} x=1 \\ y=2 \end{cases}$"
+    assert repair_latex("$\x1b[90m|w|$") is None

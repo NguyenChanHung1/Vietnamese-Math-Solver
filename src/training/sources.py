@@ -66,6 +66,20 @@ def from_math_vi(row: dict, split: str, subject: str) -> SFTItem | None:
 
 
 _CHOICE = re.compile(r"^\s*\(?([A-D])[.):]\s*(.*)$", re.S)
+# The exam set's LaTeX went through a JSON escape twice or not at all: "\big" became backspace + "ig",
+# "\frac" form feed + "rac", "\text" tab + "ext", and some commands carry a doubled backslash ("60^\\\\circ" for "60^\\circ").
+_LOST_ESCAPE = re.compile(r"[\x07\x08\x0b\x0c]|[\t\r](?=[a-z])")
+_ESCAPES = {"\x07": "\\a", "\x08": "\\b", "\x0b": "\\v", "\x0c": "\\f", "\t": "\\t", "\r": "\\r"}
+_DOUBLED = re.compile(r"\\\\(?=[A-Za-z%])")
+_GARBAGE = re.compile(r"[\x00-\x08\x0b-\x1f]")
+
+
+def repair_latex(text: str) -> str | None:
+    """Undo the escape damage above; None when other control characters remain (terminal colour codes)."""
+    text = _LOST_ESCAPE.sub(lambda m: _ESCAPES[m.group()], text)
+    if "\\begin" not in text:  # outside environments a line break "\\" never comes before a letter
+        text = _DOUBLED.sub(r"\\", text)
+    return None if _GARBAGE.search(text) else text
 
 
 def from_thptqg(row: dict) -> SFTItem | None:
@@ -76,7 +90,7 @@ def from_thptqg(row: dict) -> SFTItem | None:
     if row.get("domain") != "math":
         return None
     answer = extract_last_boxed(row.get("answer") or "") or (row.get("answer") or "").strip()
-    problem = (row.get("vi_problem") or "").strip()
+    problem = repair_latex((row.get("vi_problem") or "").strip())
     if not answer or not problem:
         return None
     choices = None
