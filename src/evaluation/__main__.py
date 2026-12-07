@@ -31,7 +31,7 @@ def main() -> None:
         runs = [RESULTS_DIR / r for r in args.rescore] or sorted(p.parent for p in RESULTS_DIR.glob("*/summary.json"))
         for run in runs:
             s = rescore(run, items)
-            print(f"{run.name}: solved {s['accuracy']:.1%}, strict {s['strict_accuracy']:.1%} ({s['n']} questions)")
+            print(f"{run.name}: accuracy {s['accuracy']:.1%} ({s['n']} questions)")
         (RESULTS_DIR / "ablation.md").write_text(ablation_table())
         return
 
@@ -48,8 +48,7 @@ def main() -> None:
 
     s = asyncio.run(run_eval(items, labels.parent, settings, cfg, out, concurrency=args.concurrency))
     (RESULTS_DIR / "ablation.md").write_text(ablation_table())
-    print(f"solved {s['correct']}/{s['n']} = {s['accuracy']:.1%} | strict {s['strict_accuracy']:.1%} | "
-          f"outcomes {s['outcomes']} | "
+    print(f"accuracy {s['correct']}/{s['n']} = {s['accuracy']:.1%} | outcomes {s['outcomes']} | "
           f"latency p50/p95 ms {s['latency_ms']}")
     print(f"MCQ letters predicted {s['mcq_pred_letters']} vs gold {s['mcq_gold_letters']}")
     print(f"report: {out / 'report.md'}")

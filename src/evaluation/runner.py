@@ -4,10 +4,9 @@ Every prediction is appended to results/<run>/predictions.jsonl as soon as it fi
 long run can be interrupted and resumed (already-scored ids are skipped). summary.json and
 report.md are rewritten at the end; results/ablation.md compares all runs.
 
-Two accuracies for multiple choice (evaluation.options):
-  strict   the model boxed the correct letter
-  solved   strict, or the boxed value equals exactly one option and it is the correct one
-           ("accuracy" in summaries is solved; open questions count the same in both)
+Multiple choice: an answer is correct when the boxed letter is the reference, or when the boxed
+value equals exactly one option and that option is the reference (evaluation.options). Whether the
+model writes the letter or the value does not matter; only the math does.
 
 Outcome of one question (exactly one):
   correct      answer matches the reference (services.answer_match / the option letter)
@@ -240,16 +239,10 @@ def _pct(values: list[float], q: float) -> float | None:
     return v[min(len(v) - 1, int(q * len(v)))]
 
 
-def _is_strict(r: dict) -> bool:
-    return r["outcome"] == "correct" and not str(r.get("match_method") or "").startswith("option_value")
-
-
 def _acc(records: list[dict]) -> dict[str, Any]:
     n = len(records)
     c = sum(r["outcome"] == "correct" for r in records)
-    st = sum(map(_is_strict, records))
-    return {"n": n, "correct": c, "accuracy": round(c / n, 4) if n else None,
-            "strict_correct": st, "strict_accuracy": round(st / n, 4) if n else None}
+    return {"n": n, "correct": c, "accuracy": round(c / n, 4) if n else None}
 
 
 def summarize(records: list[dict]) -> dict[str, Any]:
@@ -289,8 +282,7 @@ def render_report(s: dict[str, Any], records: list[dict]) -> str:
         f"# Eval `{s['run']}`", "",
         f"config `{s['config']}` · prompt {s['prompt_version']} · model {s['model']}"
         f"{' + ' + s['adapter'] if s['adapter'] else ''} · max_side {s['max_side']} · OCR {s['ocr_engine'] or 'off'}", "",
-        f"**Solved {s['correct']}/{s['n']} = {s['accuracy']:.1%}** · strict (letter boxed) "
-        f"{s['strict_correct']}/{s['n']} = {s['strict_accuracy']:.1%} · format_ok {_f(s['format_ok_rate'], '.1%')} · "
+        f"**Accuracy {s['correct']}/{s['n']} = {s['accuracy']:.1%}** · format_ok {_f(s['format_ok_rate'], '.1%')} · "
         f"latency p50 {_f(lat['p50'], '.1f', 1000)}s, p95 {_f(lat['p95'], '.1f', 1000)}s · "
         f"{_f(s['completion_tokens_mean'], '.0f')} tokens/answer", "",
         "MCQ answers boxed as a value and mapped to an option: "
@@ -300,9 +292,8 @@ def render_report(s: dict[str, Any], records: list[dict]) -> str:
     ]
     for key, groups in s["by"].items():
         if len(groups) > 1:
-            lines += [f"| {key} | n | solved | strict |", "|---|---|---|---|",
-                      *[f"| {g} | {a['n']} | {a['accuracy']:.1%} | {a['strict_accuracy']:.1%} |"
-                        for g, a in groups.items()], ""]
+            lines += [f"| {key} | n | accuracy |", "|---|---|---|",
+                      *[f"| {g} | {a['n']} | {a['accuracy']:.1%} |" for g, a in groups.items()], ""]
     if s["mcq_pred_letters"]:
         lines += [f"MCQ letters predicted {s['mcq_pred_letters']} vs gold {s['mcq_gold_letters']}", ""]
     bad = [r for r in records if r["outcome"] in ("not_choice", "no_answer", "truncated", "error")][:15]
@@ -319,11 +310,11 @@ def ablation_table(results_dir: Path = RESULTS_DIR) -> str:
         s = json.loads(p.read_text())
         rows.append(
             f"| {s['run']} | {s['config']} | {s['prompt_version']} | {s['max_side']} | {s['n']} | "
-            f"**{s['accuracy']:.1%}** | {s['strict_accuracy']:.1%} | {_f(s['format_ok_rate'], '.1%')} | "
+            f"**{s['accuracy']:.1%}** | {_f(s['format_ok_rate'], '.1%')} | "
             f"{s['outcomes'].get('not_choice', 0) + s['outcomes'].get('no_answer', 0) + s['outcomes'].get('truncated', 0)} | "
             f"{_f(s['latency_ms']['p50'], '.1f', 1000)}s / {_f(s['latency_ms']['p95'], '.1f', 1000)}s |"
         )
     head = ["# Ablation", "",
-            "| run | config | prompt | max_side | n | solved | strict | format_ok | unanswered | latency p50 / p95 |",
-            "|---|---|---|---|---|---|---|---|---|---|"]
+            "| run | config | prompt | max_side | n | accuracy | format_ok | unanswered | latency p50 / p95 |",
+            "|---|---|---|---|---|---|---|---|---|"]
     return "\n".join(head + rows) + "\n"

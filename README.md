@@ -75,17 +75,16 @@ Các ảnh mẫu đều là ảnh sinh bằng máy; số đo trên ảnh chụp 
 
 Base model, không OCR, prompt v7, greedy. Chạy bằng `make eval` (vLLM `MAX_SEQS=16`). Đoán ngẫu nhiên đạt 25%.
 
-| max_side | **solved** | strict | không trả lời được* | latency p50 / p95 |
-|---|---|---|---|---|
-| 1024 | **32.9%** (150/456) | 18.6% (85/456) | 69 | 15.4s / 68.5s |
-| 1536 | 32.7% (149/456) | 18.0% | 69 | 20.6s / 81.7s |
+| max_side | **accuracy** | không trả lời được* | latency p50 / p95 |
+|---|---|---|---|
+| 1024 | **32.9%** (150/456) | 69 | 15.4s / 68.5s |
+| 1536 | 32.7% (149/456) | 69 | 20.6s / 81.7s |
 
-- **strict**: model đóng khung đúng chữ cái (đo cả format lẫn toán). **solved**: đúng chữ cái, *hoặc* model đóng khung
-  giá trị (`\boxed{213}`) và giá trị đó trùng đúng một phương án và là phương án đúng (chỉ đo toán).
-  1024px: 140 câu model ghi giá trị thay vì chữ cái, 64 câu trong đó đúng.
+- Một câu tính là đúng khi model đóng khung đúng chữ cái, *hoặc* đóng khung giá trị (`\boxed{213}`) trùng đúng
+  một phương án và đó là phương án đúng. Model ghi chữ cái hay ghi giá trị không quan trọng, chỉ tính đúng/sai về toán.
 - Phương án A–D của mỗi câu đọc từ ảnh một lần ([scripts/extract_options.py](scripts/extract_options.py)): đọc hai lần
   ở 1536px và 2048px, chỉ lưu vào `labels.jsonl` khi hai lần khớp nhau và 4 phương án khác nhau → 432/456 câu
-  (6/6 câu kiểm tra tay khớp ảnh). 24 câu còn lại ở `data/eval/options_review.json`; với chúng runner dùng phương
+  (12/12 câu kiểm tra tay khớp ảnh). 24 câu còn lại ở `data/eval/options_review.json`; với chúng runner dùng phương
   án model tự chép trong `<problem>`.
 - \* 36 câu giá trị không trùng phương án nào, 31 câu lặp đến hết 2048 token, 2 câu không có `\boxed{}`.
 - Khoảng tin cậy 95% cỡ ±4 điểm; 1536px không giúp gì mà chậm hơn 34% → giữ `max_side: 1024`.

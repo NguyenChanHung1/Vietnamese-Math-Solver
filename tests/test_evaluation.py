@@ -108,8 +108,7 @@ async def test_run_eval_scores_writes_and_resumes(eval_dir, settings, tmp_path):
     assert (s["n"], s["correct"], s["outcomes"]) == (3, 2, {"correct": 2, "wrong": 1})
     assert s["mcq_pred_letters"] == {"C": 3} and s["latency_ms"]["p50"] is not None
     assert len((out / "predictions.jsonl").read_text().splitlines()) == 3
-    assert "Solved 2/3" in (out / "report.md").read_text()
-    assert s["strict_correct"] == 2
+    assert "Accuracy 2/3" in (out / "report.md").read_text()
 
     # resume: nothing is re-requested
     fake2 = FakeVLM()
@@ -132,7 +131,7 @@ async def test_failed_requests_are_retried_on_resume(eval_dir, settings, tmp_pat
     assert len(recs) == 3
 
 
-async def test_strict_vs_solved_and_rescore(eval_dir, settings, tmp_path):
+async def test_boxed_values_and_rescore(eval_dir, settings, tmp_path):
     root, items = eval_dir  # gold C, C, B
     out = tmp_path / "run"
     fake = FakeVLM(text="<problem>x</problem><think>t</think>\n1. ok\n\\boxed{(2;3)}")  # value, not letter
@@ -142,7 +141,7 @@ async def test_strict_vs_solved_and_rescore(eval_dir, settings, tmp_path):
     # options added to the labels later: re-score the saved outputs, no generation
     with_opts = [it.model_copy(update={"options": OPTS}) for it in items]
     s = rescore(out, with_opts)
-    assert (s["correct"], s["strict_correct"]) == (2, 0)
+    assert s["correct"] == 2
     assert s["option_value_mapped"]["dataset"] == {"n": 3, "correct": 2}
     assert s["prompt_version"] == "v7" and s["run"] == "run"  # settings of the original run kept
-    assert "Solved 2/3" in (out / "report.md").read_text()
+    assert "Accuracy 2/3" in (out / "report.md").read_text()

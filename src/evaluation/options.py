@@ -1,10 +1,7 @@
 """Multiple choice: the options A-D of a question, and mapping a boxed value to its letter.
 
-The 3B model often boxes the value ("(2;3)", "213") instead of the letter. Scoring therefore
-has two numbers (evaluation.runner):
-  strict  the model boxed the correct letter (format + math)
-  solved  the boxed letter is correct, or the boxed value equals exactly one option and that
-          option is the correct one (math only)
+The model may box the value ("(2;3)", "213") instead of the letter; the value counts as the
+letter of the single option it equals (evaluation.runner).
 
 Options come from the dataset (labels.jsonl "options", read once from the image by
 scripts/extract_options.py and cross-checked) and, when the dataset has none, from the model's
