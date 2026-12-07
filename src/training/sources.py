@@ -32,10 +32,15 @@ def _short_hash(text: str) -> str:
 
 
 def from_gsm8k_vi(row: dict, split: str) -> SFTItem | None:
-    """namfam/gsm8k-vietnamese: problem, solution ("Solution:\\nReason:\\n...\\nAnswer:\\nN"), answer."""
+    """namfam/gsm8k-vietnamese: problem, solution ("Solution:\\nReason:\\n...\\nAnswer:\\nN"), answer.
+
+    GSM8K problems are one paragraph. About 1% of the translations carry more after a line break: the
+    translator's own solution, an English back-translation or "### Output:" blocks. A problem image with
+    its solution in it would teach copying, so any problem with a line break is dropped.
+    """
     answer = str(row.get("answer") or "").strip().replace(",", "")
     problem = (row.get("problem") or "").strip()
-    if not answer or not problem:
+    if not answer or not problem or "\n" in problem:
         return None
     sol = row.get("solution") or ""
     sol = re.sub(r"^\s*Solution:\s*(Reason:)?\s*", "", sol)

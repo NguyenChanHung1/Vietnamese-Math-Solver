@@ -23,14 +23,14 @@
   },
   "splits": {
     "train": {
-      "gsm8k_vi": 6725,
+      "gsm8k_vi": 6656,
       "math_vi": 7121,
-      "total": 13846
+      "total": 13777
     },
     "val": {
-      "gsm8k_vi": 748,
+      "gsm8k_vi": 739,
       "math_vi": 375,
-      "total": 1123
+      "total": 1114
     },
     "dev": {
       "thptqg": 186,

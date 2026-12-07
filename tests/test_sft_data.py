@@ -11,6 +11,11 @@ def test_gsm8k_vi_keeps_answer_and_strips_wrapper():
     assert from_gsm8k_vi({"index": 1, "answer": "", "problem": "x"}, "train") is None
 
 
+def test_gsm8k_vi_drops_problems_with_a_leaked_solution():
+    row = {"index": 2, "answer": "3", "problem": "Có bao nhiêu quả táo?\n\nTa có 1 + 2 = 3.", "solution": ""}
+    assert from_gsm8k_vi(row, "train") is None
+
+
 def test_math_vi_answer_from_english_boxed():
     row = {"problem": "What is 1+1?", "problem_vi": "1+1 bằng mấy?", "level": "Level 1", "type": "Algebra",
            "solution": r"Clearly $1+1=\boxed{2}$.", "solution_vi": r"Rõ ràng $1+1=\boxed{2}$."}

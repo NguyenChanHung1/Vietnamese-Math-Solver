@@ -68,7 +68,7 @@ class DedupIndex:
         shared = Counter(rid for g in s for rid in self.inv.get(g, ()))
         okey = options_key(options)
         best: Match | None = None
-        for rid, k in shared.items():
+        for rid, k in sorted(shared.items()):  # sorted: ties go to the first ref id, run after run
             short = min(len(s), len(self.sh[rid]))
             m = Match(item_id, rid, round(k / short, 3), okey is not None and self.opt.get(rid) == okey, short)
             if best is None or (m.same_options, m.containment) > (best.same_options, best.containment):

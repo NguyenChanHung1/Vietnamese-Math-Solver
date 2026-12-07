@@ -2,7 +2,7 @@
  "viexam": [
   {
    "item_id": "mathvi_algebra_train_dcda15ac2f",
-   "ref_id": "viexam_Math_0414_test_084_question_41_page_5_key_A_vqa#0",
+   "ref_id": "viexam_Math_0029_test_005_question_31_page_4_key_A_vqa#0",
    "containment": 0.594,
    "same_options": false,
    "shorter": 32,
@@ -11,7 +11,7 @@
   },
   {
    "item_id": "mathvi_intermediate_algebra_train_8ccbed52e6",
-   "ref_id": "viexam_Math_0414_test_084_question_41_page_5_key_A_vqa#0",
+   "ref_id": "viexam_Math_0029_test_005_question_31_page_4_key_A_vqa#0",
    "containment": 0.538,
    "same_options": false,
    "shorter": 39,
@@ -20,7 +20,7 @@
   },
   {
    "item_id": "mathvi_number_theory_train_9b6ab64d83",
-   "ref_id": "viexam_Math_0374_test_075_question_32_page_4_key_A_vqa#1",
+   "ref_id": "viexam_Math_0183_test_033_question_50_page_6_key_A_vqa#0",
    "containment": 0.519,
    "same_options": false,
    "shorter": 27,
@@ -101,7 +101,7 @@
   },
   {
    "item_id": "thptqg_dbf32d212850",
-   "ref_id": "viexam_Math_0096_test_017_question_5_page_1_key_D_vqa#1",
+   "ref_id": "viexam_Math_0096_test_017_question_5_page_1_key_D_vqa#0",
    "containment": 0.6,
    "same_options": false,
    "shorter": 75,
@@ -155,7 +155,7 @@
   },
   {
    "item_id": "thptqg_6fb0c7cf4aef",
-   "ref_id": "viexam_Math_0347_test_068_question_21_page_3_key_B_vqa#1",
+   "ref_id": "viexam_Math_0347_test_068_question_21_page_3_key_B_vqa#0",
    "containment": 0.511,
    "same_options": false,
    "shorter": 45,
@@ -200,7 +200,7 @@
   },
   {
    "item_id": "thptqg_239bc464b18c",
-   "ref_id": "viexam_Math_0023_test_005_question_7_page_1_key_B_vqa#0",
+   "ref_id": "viexam_Math_0015_test_004_question_7_page_1_key_C_vqa#0",
    "containment": 0.619,
    "same_options": false,
    "shorter": 42,
@@ -209,7 +209,7 @@
   },
   {
    "item_id": "thptqg_13ac27247d98",
-   "ref_id": "viexam_Math_0152_test_026_question_36_page_4_key_D_vqa#0",
+   "ref_id": "viexam_Math_0064_test_010_question_30_page_4_key_D_vqa#0",
    "containment": 0.526,
    "same_options": false,
    "shorter": 95,
@@ -227,7 +227,7 @@
   },
   {
    "item_id": "thptqg_9f557a94d011",
-   "ref_id": "viexam_Math_0312_test_062_question_32_page_4_key_D_vqa#1",
+   "ref_id": "viexam_Math_0312_test_062_question_32_page_4_key_D_vqa#0",
    "containment": 0.719,
    "same_options": false,
    "shorter": 64,
@@ -256,7 +256,7 @@
  "dev": [
   {
    "item_id": "mathvi_algebra_train_691b7a7667",
-   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "ref_id": "thptqg_0903ccaec03f",
    "containment": 0.517,
    "same_options": false,
    "shorter": 29,
@@ -274,7 +274,7 @@
   },
   {
    "item_id": "mathvi_algebra_train_90c2f1a46c",
-   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "ref_id": "thptqg_0903ccaec03f",
    "containment": 0.536,
    "same_options": false,
    "shorter": 28,
@@ -283,7 +283,7 @@
   },
   {
    "item_id": "mathvi_algebra_train_dcda15ac2f",
-   "ref_id": "thptqg_3b1df1fbdc1d",
+   "ref_id": "thptqg_23d6791f6f01",
    "containment": 0.594,
    "same_options": false,
    "shorter": 32,
@@ -292,7 +292,7 @@
   },
   {
    "item_id": "mathvi_algebra_train_56010ced0a",
-   "ref_id": "thptqg_f90a27ebedfd",
+   "ref_id": "thptqg_86f230a5859a",
    "containment": 0.69,
    "same_options": false,
    "shorter": 29,
@@ -391,7 +391,7 @@
   },
   {
    "item_id": "mathvi_number_theory_train_9b6ab64d83",
-   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "ref_id": "thptqg_020610536c13",
    "containment": 0.519,
    "same_options": false,
    "shorter": 27,
@@ -400,7 +400,7 @@
   },
   {
    "item_id": "mathvi_prealgebra_train_ab3653f81d",
-   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "ref_id": "thptqg_0903ccaec03f",
    "containment": 0.5,
    "same_options": false,
    "shorter": 30,

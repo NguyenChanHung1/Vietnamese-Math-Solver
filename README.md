@@ -100,9 +100,12 @@ schema (answers are always **values**, never letters), removes overlaps with the
 
 | split | source | questions | used for |
 |---|---|---|---|
-| train | Vietnamese GSM8K (train) + Vietnamese-MATH (train, minus 5%) | 13,846 | training |
-| val | Vietnamese GSM8K (val) + 5% of Vietnamese-MATH per subject | 1,123 | tracking overfitting (same distribution as train) |
+| train | Vietnamese GSM8K (train) + Vietnamese-MATH (train, minus 5%) | 13,777 | training |
+| val | Vietnamese GSM8K (val) + 5% of Vietnamese-MATH per subject | 1,114 | tracking overfitting (same distribution as train) |
 | dev | Vietnamese national exams 2017–2021 (Vietnamese-Entrance-Exam, math) | 186 | checkpoint selection (close to ViExam's distribution) |
+
+78 Vietnamese GSM8K problems are dropped because the translation carries more after a line break (the
+translator's solution or an English back-translation): an image of them would show the answer.
 
 ViExam is used only for the final score. Deduplication ([training/dedup.py](src/training/dedup.py)) compares each question
 with the model's transcriptions of the ViExam questions (`data/eval/transcripts.jsonl`) and with their option sets: a pair
@@ -131,7 +134,7 @@ schemas. `tests/test_architecture.py` enforces these rules.
 ## Development
 
 ```bash
-make test           # 181 unit tests, with a fake model server, no GPU needed
+make test           # 182 unit tests, with a fake model server, no GPU needed
 make dev            # API with auto-reload
 make smoke          # CLI: python -m cli <image> --brief
 make check-format   # run the prompt on data/samples, report format/answer/language
