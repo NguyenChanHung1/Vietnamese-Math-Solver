@@ -134,6 +134,8 @@ async def main() -> None:
                 if prev.get(key):
                     lab[key] = prev[key]
             lab["meta"] = {**prev.get("meta", {}), **lab["meta"]}
+            if lab["meta"].get("official_letter"):  # official key replaced after review
+                lab["gt_letter"] = prev["gt_letter"]
             value_answer(lab)
         kept = [x for x in old_rows if x.get("source") != "viexam"]
     with labels_path.open("w", encoding="utf-8") as f:
@@ -146,6 +148,8 @@ async def main() -> None:
             "dataset": DATASET, "config": CONFIG, "split": SPLIT, "subject": SUBJECT,
             "revision": revision, "license": "MIT", "count": len(labels),
             "answer_letters": dict(sorted(Counter(x["gt_letter"] for x in labels).items())),
+            "keys_replaced": sum("official_letter" in x["meta"] for x in labels),
+            "excluded": sum("excluded" in x["meta"] for x in labels),
             "with_options": sum(bool(x["options"]) for x in labels),
             "note": "evaluation only: never use for training",
         },

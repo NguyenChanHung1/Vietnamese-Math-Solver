@@ -71,28 +71,45 @@ Mỗi response có header `X-Request-ID` (client có thể tự gửi để đ�
 
 Các ảnh mẫu đều là ảnh sinh bằng máy; số đo trên ảnh chụp thật sẽ có ở phần đánh giá (Phase 3).
 
-## Đánh giá trên đề thi thật (ViExam, 456 câu Toán trắc nghiệm A–D)
+## Đánh giá trên đề thi thật (ViExam, 453 câu Toán trắc nghiệm A–D)
 
 Base model, không OCR, prompt v7, greedy. Chạy bằng `make eval` (vLLM `MAX_SEQS=16`). Đoán ngẫu nhiên đạt 25%.
 
 | max_side | **accuracy** | không trả lời được* | latency p50 / p95 |
 |---|---|---|---|
-| 1024 | **32.9%** (150/456) | 68 | 15.4s / 68.5s |
-| 1536 | 32.7% (149/456) | 68 | 20.6s / 81.7s |
+| 1024 | **34.2%** (155/453) | 63 | 15.3s / 68.3s |
+| 1536 | 32.2% (146/453) | 67 | 20.4s / 81.7s |
 
 - Nhãn là **giá trị**, cùng dạng với dữ liệu train: `gt_answer` là nội dung phương án đúng (`(-1; 3)`, `x = 0`, hay
   một mệnh đề), chữ cái giữ riêng ở `gt_letter`. Model đóng khung chữ cái thì chữ cái được thay bằng nội dung phương
-  án đó; đóng khung giá trị thì giá trị phải bằng phương án đúng và không bằng phương án sai nào. Model ghi chữ cái
-  hay ghi giá trị không quan trọng, chỉ tính đúng/sai về toán.
-- Phương án A–D của 454/456 câu nằm trong `labels.jsonl`: 432 câu đọc tự động
-  ([scripts/extract_options.py](scripts/extract_options.py): đọc hai lần ở 1536px và 2048px, chỉ giữ khi khớp nhau
-  và 4 phương án khác nhau; 12/12 câu kiểm tra tay khớp ảnh), 22 câu đọc tay từ ảnh (`meta.options_from: manual`;
-  một câu đề in trùng C = D = `x = 0`, chọn chữ nào trong hai cũng đúng). 2 câu phương án là hình vẽ
-  (`meta.options_are_figures`) nên đáp án vẫn là chữ cái.
-- \* 35 câu giá trị không trùng phương án nào, 31 câu lặp đến hết 2048 token, 2 câu không có `\boxed{}`.
-- Khoảng tin cậy 95% cỡ ±4 điểm; 1536px không giúp gì mà chậm hơn 34% → giữ `max_side: 1024`.
+  án đó; đóng khung giá trị thì giá trị phải bằng phương án đúng và không bằng phương án sai nào (bỏ qua đơn vị,
+  tiền tố `I =`, ký hiệu độ).
+- Nhãn đã được làm sạch và kiểm tra lại với ảnh ([docs/eval_data.md](docs/eval_data.md)): phương án của 454 câu
+  (432 đọc tự động rồi đối chiếu lại từng câu, 6 câu sai đã sửa; 22 đọc tay; 2 câu phương án là hình vẽ),
+  11 đáp án chính thức sai đã thay (giữ gốc ở `meta.official_letter`), 3 câu không có đáp án đúng bị loại.
+- \* 31 câu giá trị không trùng phương án nào, 30 câu lặp đến hết 2048 token, 2 câu không có `\boxed{}`.
+- Khoảng tin cậy 95% cỡ ±4 điểm; 1536px không giúp gì mà chậm hơn 33% → giữ `max_side: 1024`.
 - Latency đo khi 16 request chạy cùng lúc, không phải latency một người dùng; bỏ các câu bị cắt thì p95 là 31s.
 - Đổi luật chấm hoặc nhãn → `python -m evaluation --rescore` chấm lại mọi run từ output đã lưu, không cần GPU.
+
+### Chấm lời giải (reasoning)
+
+Accuracy chỉ nhìn đáp án cuối. Từng lời giải (1024px) được chấm theo [docs/reasoning_rubric.md](docs/reasoning_rubric.md):
+giám khảo (Claude) đọc ảnh đề, tự giải, rồi chấm phần chép đề, từng bước giải, lỗi đầu tiên và loại lỗi, và đáp án
+có suy ra từ chính lời giải không. `python -m evaluation --judge-report RUN` tổng hợp.
+
+| chỉ số | base v7 |
+|---|---|
+| accuracy (đáp án cuối) | 34.2% (155/453) |
+| **reasoning-verified accuracy** (đúng đáp án *và* lời giải đúng, đọc đề đúng) | **6.2%** (28/453) |
+| câu đúng đáp án nhưng lời giải sai / không dẫn tới đáp án | 127/155 (82%) |
+| lời giải: đúng / sai / không có (lặp, bị cắt) | 6.6% / 85.9% / 7.5% |
+| chép đề `<problem>`: đúng / sai nhẹ / sai làm đổi bài toán | 27% / 33% / 40% |
+
+Lỗi đầu tiên: đọc sai bảng/đồ thị 189, sai khái niệm 136 (hay nhất: nhầm cực đại với giá trị lớn nhất, điểm cực
+trị với giá trị cực trị), không đi tới kết luận 34, suy luận sai 30, bịa dữ kiện 17, tính sai 15. Phần lớn điểm
+trên mức đoán (25%) là may: model chọn đúng phương án từ lập luận sai. Đọc bảng biến thiên/đồ thị là điểm yếu
+lớn nhất, và là thứ SFT cần nhắm tới. Kiểm tra giám khảo: chấm lại tay 6 câu ngẫu nhiên, khớp 6/6.
 
 ## Dữ liệu fine-tune (Phase 4)
 
@@ -131,7 +148,7 @@ schema dữ liệu. `tests/test_architecture.py` kiểm tra các luật này.
 ## Phát triển
 
 ```bash
-make test           # 175 unit test, dùng server giả, không cần GPU
+make test           # 186 unit test, dùng server giả, không cần GPU
 make dev            # API tự reload khi sửa code
 make smoke          # CLI: python -m cli <ảnh> --brief
 make check-format   # chạy prompt trên data/samples, báo format/đáp án/ngôn ngữ

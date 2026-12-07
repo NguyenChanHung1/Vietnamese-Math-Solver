@@ -17,6 +17,7 @@ Outcome of one question (exactly one):
   no_answer    no \\boxed{} answer could be parsed
   truncated    hit max_tokens before answering (usually a reasoning loop)
   error        the VLM request failed
+  excluded     the question was removed from scoring after the run (meta.excluded); not counted
 """
 from __future__ import annotations
 
@@ -209,6 +210,8 @@ async def run_eval(
 
 def _rescore_record(item: EvalItem, rec: dict) -> dict:
     rec = {**rec, "gt_answer": item.gt_answer, "gt_letter": item.gt_letter}  # labels may have changed
+    if item.meta.get("excluded"):
+        return {**rec, "outcome": "excluded", "match_method": None, "pred_choice": None}
     if rec["outcome"] == "error":
         return rec
     out, method, letter = outcome(item, rec.get("pred"), rec.get("truncated", False), rec.get("problem"))
@@ -235,7 +238,8 @@ def rescore(out_dir: Path, items: list[EvalItem]) -> dict[str, Any]:
 
 
 def _write_summary(out_dir: Path, records: list[dict], meta: dict[str, Any]) -> dict[str, Any]:
-    summary = {**summarize(records), **meta}
+    scored = [r for r in records if r["outcome"] != "excluded"]
+    summary = {**summarize(scored), "excluded": len(records) - len(scored), **meta}
     (out_dir / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     (out_dir / "report.md").write_text(render_report(summary, records))
     return summary

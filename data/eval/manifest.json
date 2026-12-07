@@ -8,12 +8,14 @@
     "license": "MIT",
     "count": 456,
     "answer_letters": {
-      "A": 127,
-      "B": 119,
-      "C": 109,
+      "A": 126,
+      "B": 124,
+      "C": 105,
       "D": 101
     },
     "with_options": 454,
+    "keys_replaced": 11,
+    "excluded": 3,
     "note": "evaluation only: never use for training"
   },
   "other_sources": {}

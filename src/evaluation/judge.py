@@ -100,11 +100,12 @@ def summarize(run_dir: Path) -> dict[str, Any]:
     recs = {r["id"]: r for r in map(json.loads, (run_dir / "predictions.jsonl").read_text(encoding="utf-8").splitlines())}
     misplaced: list[str] = []
     vs = load_verdicts(run_dir, misplaced)
-    missing = sorted(set(recs) - set(vs))
+    missing = sorted(i for i in set(recs) - set(vs) if recs[i]["outcome"] != "excluded")
     unknown = sorted(set(vs) - set(recs))
     if unknown:
         raise ValueError(f"verdicts for unknown ids, e.g. {unknown[0]}")
-    judged = [(recs[i], v) for i, v in vs.items()]
+    # questions removed from scoring after the run (outcome "excluded") are not counted
+    judged = [(recs[i], v) for i, v in vs.items() if recs[i]["outcome"] != "excluded"]
     n = len(judged)
     correct = [(r, v) for r, v in judged if r["outcome"] == "correct"]
     ok = [(r, v) for r, v in correct if verified(r["outcome"], v)]

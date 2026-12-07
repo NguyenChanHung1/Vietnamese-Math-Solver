@@ -6,6 +6,10 @@ Add your own photos by appending lines with "source": "real" (the build script k
 Answers are values, as in the SFT data: for multiple choice `gt_answer` is the text of the correct
 option ("(-1;3)", "x = 0", or a statement), and the letter is kept apart in `gt_letter`. Only a
 question whose options are pictures (no text to give) keeps the letter as its answer.
+
+Corrections after review (docs/eval_data.md): option texts fixed from the image, official keys
+that are wrong replaced (the original kept in meta.official_letter), and questions with no
+correct option or not decidable from the image marked meta.excluded (not scored).
 """
 from __future__ import annotations
 
@@ -56,9 +60,13 @@ def value_answer(row: dict) -> dict:
 
 
 def load_eval_set(
-    labels: Path = DEFAULT_LABELS, *, sources: set[str] | None = None, require_images: bool = True
+    labels: Path = DEFAULT_LABELS, *, sources: set[str] | None = None, require_images: bool = True,
+    include_excluded: bool = False,
 ) -> list[EvalItem]:
-    """Read labels.jsonl. Fails loudly on bad lines, duplicate ids or missing images."""
+    """Read labels.jsonl. Fails loudly on bad lines, duplicate ids or missing images.
+
+    Questions marked meta.excluded are left out unless include_excluded (re-scoring old runs).
+    """
     items, seen = [], set()
     for n, line in enumerate(labels.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
@@ -71,6 +79,8 @@ def load_eval_set(
             raise ValueError(f"{labels}:{n}: duplicate id {item.id}")
         seen.add(item.id)
         if sources and item.source not in sources:
+            continue
+        if item.meta.get("excluded") and not include_excluded:
             continue
         if require_images and not item.image_path(labels.parent).is_file():
             raise FileNotFoundError(

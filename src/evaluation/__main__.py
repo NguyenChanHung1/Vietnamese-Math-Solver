@@ -45,7 +45,7 @@ def main() -> None:
         return
 
     if args.rescore is not None:
-        items = load_eval_set(Path(args.labels), require_images=False)
+        items = load_eval_set(Path(args.labels), require_images=False, include_excluded=True)
         runs = [RESULTS_DIR / r for r in args.rescore] or sorted(p.parent for p in RESULTS_DIR.glob("*/summary.json"))
         for run in runs:
             s = rescore(run, items)
