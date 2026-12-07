@@ -22,6 +22,9 @@ dev = [
     "pytest-asyncio>=0.24",
     "matplotlib>=3.9",
 ]
+sft = [
+    "pyarrow>=26.0.1",
+]
 
 [build-system]
 requires = ["hatchling"]

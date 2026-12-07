@@ -1,0 +1,42 @@
+{
+  "sources": {
+    "namfam/gsm8k-vietnamese": {
+      "revision": "856da40f755ada5dc2a29f391d85162ea489038c"
+    },
+    "ura-hcmut/Vietnamese-MATH": {
+      "revision": "f8edc7f8e2873e8b271391d4489c1eedc5456f40"
+    },
+    "Intelligent-Internet/Vietnamese-Entrance-Exam": {
+      "revision": "e7441949821531a96a3c9e8c28071fd122f0ba48"
+    }
+  },
+  "seed": 0,
+  "val_fraction_math": 0.05,
+  "dedup": {
+    "against": "ViExam transcriptions + options, and dev",
+    "containment_threshold": 0.8,
+    "min_shingles": 30,
+    "dropped": {
+      "viexam": 2,
+      "dev": 0
+    }
+  },
+  "splits": {
+    "train": {
+      "gsm8k_vi": 6725,
+      "math_vi": 7121,
+      "total": 13846
+    },
+    "val": {
+      "gsm8k_vi": 748,
+      "math_vi": 375,
+      "total": 1123
+    },
+    "dev": {
+      "thptqg": 186,
+      "total": 186
+    }
+  },
+  "dev_mcq": 0,
+  "note": "ViExam is evaluation only; dev (national exams) selects checkpoints; never train on either"
+}

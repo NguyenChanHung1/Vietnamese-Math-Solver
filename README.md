@@ -91,6 +91,22 @@ Base model, không OCR, prompt v7, greedy. Chạy bằng `make eval` (vLLM `MAX_
 - Latency đo khi 16 request chạy cùng lúc, không phải latency một người dùng; bỏ các câu bị cắt thì p95 là 31s.
 - Đổi luật chấm hoặc nhãn → `python -m evaluation --rescore` chấm lại mọi run từ output đã lưu, không cần GPU.
 
+## Dữ liệu fine-tune (Phase 4)
+
+`uv run --group sft python scripts/build_sft_data.py` tải các nguồn (revision cố định), chuẩn hóa về một schema
+(đáp án luôn là **giá trị**, không phải chữ cái), lọc trùng với tập đánh giá rồi chia tập vào `data/sft/`:
+
+| split | nguồn | số câu | dùng để |
+|---|---|---|---|
+| train | GSM8K tiếng Việt (train) + Vietnamese-MATH (train, trừ 5%) | 13,846 | huấn luyện |
+| val | GSM8K tiếng Việt (val) + 5% Vietnamese-MATH mỗi chủ đề | 1,123 | theo dõi overfit (cùng phân phối với train) |
+| dev | Đề thi THPTQG 2017–2021 (Vietnamese-Entrance-Exam, phần Toán) | 186 | chọn checkpoint (gần phân phối với ViExam) |
+
+ViExam chỉ dùng để chấm điểm cuối cùng. Lọc trùng ([training/dedup.py](src/training/dedup.py)) so mỗi câu với bản chép
+đề ViExam của model (`data/eval/transcripts.jsonl`) và bộ phương án: trùng khi ≥80% n-gram ký tự của văn bản ngắn hơn
+nằm trong văn bản kia, hoặc cùng bộ 4 phương án. Ngưỡng chỉnh bằng cách đọc các cặp: ≥0.9 là cùng một đề,
+0.5–0.75 chỉ là cùng dạng bài khác số liệu. Kết quả: loại 2 câu THPTQG; các cặp từ 0.5 trở lên ở `data/sft/dedup_report.json`.
+
 ## Cấu trúc code
 
 ```
@@ -102,6 +118,7 @@ src/
   models/              solve.py (SolveResult) · health.py — chỉ schema dữ liệu
   services/            solver.py (SolverPipeline) · preprocess · prompts · vlm_client · parser · streaming · answer_match
   evaluation/          dataset (data/eval) · runner (chấm điểm, báo cáo) · options (map giá trị → A–D) · `python -m evaluation`
+  training/            sources (chuẩn hóa dữ liệu SFT) · dedup (lọc trùng với tập đánh giá)
 ```
 
 `services/` là phần giải toán và không biết gì về HTTP, nên CLI, eval và fine-tune dùng lại được: nó chỉ import
@@ -111,7 +128,7 @@ schema dữ liệu. `tests/test_architecture.py` kiểm tra các luật này.
 ## Phát triển
 
 ```bash
-make test           # 158 unit test, dùng server giả, không cần GPU
+make test           # 169 unit test, dùng server giả, không cần GPU
 make dev            # API tự reload khi sửa code
 make smoke          # CLI: python -m cli <ảnh> --brief
 make check-format   # chạy prompt trên data/samples, báo format/đáp án/ngôn ngữ

@@ -1,0 +1,447 @@
+{
+ "viexam": [
+  {
+   "item_id": "mathvi_algebra_train_dcda15ac2f",
+   "ref_id": "viexam_Math_0414_test_084_question_41_page_5_key_A_vqa#0",
+   "containment": 0.594,
+   "same_options": false,
+   "shorter": 32,
+   "dropped": false,
+   "text": "Với bao nhiêu giá trị nguyên của $x$ thì $x^2 < 7x$?"
+  },
+  {
+   "item_id": "mathvi_intermediate_algebra_train_8ccbed52e6",
+   "ref_id": "viexam_Math_0414_test_084_question_41_page_5_key_A_vqa#0",
+   "containment": 0.538,
+   "same_options": false,
+   "shorter": 39,
+   "dropped": false,
+   "text": "Có bao nhiêu giá trị nguyên của $n$ thỏa mãn $-50 < n^3 < 50$?"
+  },
+  {
+   "item_id": "mathvi_number_theory_train_9b6ab64d83",
+   "ref_id": "viexam_Math_0374_test_075_question_32_page_4_key_A_vqa#1",
+   "containment": 0.519,
+   "same_options": false,
+   "shorter": 27,
+   "dropped": false,
+   "text": "Có bao nhiêu số nguyên lẻ là ước của 180?"
+  },
+  {
+   "item_id": "mathvi_prealgebra_train_bf6cb6d352",
+   "ref_id": "viexam_Math_0143_test_024_question_48_page_6_key_B_vqa#0",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 20,
+   "dropped": false,
+   "text": "Làm tròn đến hàng trăm: 18.4851"
+  },
+  {
+   "item_id": "mathvi_prealgebra_train_30eb55a20b",
+   "ref_id": "viexam_Math_0112_test_019_question_32_page_7_key_B_vqa#0",
+   "containment": 0.583,
+   "same_options": false,
+   "shorter": 60,
+   "dropped": false,
+   "text": "Có bao nhiêu giá trị nguyên dương của $x$ là nghiệm của bất phương trình $10 < -x + 13$?"
+  },
+  {
+   "item_id": "thptqg_447df473f43b",
+   "ref_id": "viexam_Math_0292_test_053_question_50_page_4_key_C_vqa#0",
+   "containment": 0.525,
+   "same_options": false,
+   "shorter": 101,
+   "dropped": false,
+   "text": "Cho hàm số $y=f(x)$ có đạo hàm $f'(x)=(x-7)\\left(x^2-9\\right),\\forall x\\in\\mathbb{R}$. Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g(x)=f\\left(\\left|x^3+5x\\right|+m\\right)$ có ít nhất"
+  },
+  {
+   "item_id": "thptqg_2c5b98c19d25",
+   "ref_id": "viexam_Math_0371_test_073_question_38_page_4_key_B_vqa#0",
+   "containment": 0.592,
+   "same_options": false,
+   "shorter": 120,
+   "dropped": false,
+   "text": "Cắt hình trụ $(T)$ bởi mặt phẳng song song với trục và cách trục một khoảng bằng $2a$, ta được thiết diện là một hình vuông có diện tích bằng $16a^2$. Diện tích xung quanh của $(T)$."
+  },
+  {
+   "item_id": "thptqg_14d60c5fc51c",
+   "ref_id": "viexam_Math_0020_test_004_question_30_page_4_key_C_vqa#0",
+   "containment": 0.556,
+   "same_options": false,
+   "shorter": 90,
+   "dropped": false,
+   "text": "Cho khối lăng trụ tam giác đều $ABC.A'B'C'$ có cạnh bên bằng $2a$, góc giữa hai mặt phẳng $(A'BC)$ và $(ABC)$ bằng $60^\text{}$. Thể tích của khối lăng trụ đã cho bằng"
+  },
+  {
+   "item_id": "thptqg_3b1df1fbdc1d",
+   "ref_id": "viexam_Math_0168_test_028_question_30_page_4_key_D_vqa#0",
+   "containment": 0.531,
+   "same_options": false,
+   "shorter": 96,
+   "dropped": false,
+   "text": "Cho hàm số $f(x)=x^4-32x^2+4$. Có bao nhiêu giá trị nguyên của tham số $m$ sao cho ứng với mỗi $m$, tổng giá trị các nghiệm phân biệt thuộc khoảng $(-4 ; 1)$ của phương trình $f\\\\left(x^2+4x+5\\\\right)"
+  },
+  {
+   "item_id": "thptqg_ff8a3b8cc703",
+   "ref_id": "viexam_Math_0429_test_088_question_46_page_5_key_A_vqa#0",
+   "containment": 0.506,
+   "same_options": false,
+   "shorter": 77,
+   "dropped": false,
+   "text": "Tìm tất cả các giá trị thực của tham số $m$ để bất phương trình $\\log _2^2x-2\\log _2x+3m-2<0$ có nghiệm thực."
+  },
+  {
+   "item_id": "thptqg_1600ca1e7b72",
+   "ref_id": "viexam_Math_0429_test_088_question_46_page_5_key_A_vqa#0",
+   "containment": 0.508,
+   "same_options": false,
+   "shorter": 63,
+   "dropped": false,
+   "text": "Tìm tất cả các giá trị thực của tham số $m$ để hàm số $y = \\ln (x^2-2x+m+1)$ có tập xác định là $\\mathbb{R}$."
+  },
+  {
+   "item_id": "thptqg_dbf32d212850",
+   "ref_id": "viexam_Math_0096_test_017_question_5_page_1_key_D_vqa#1",
+   "containment": 0.6,
+   "same_options": false,
+   "shorter": 75,
+   "dropped": false,
+   "text": "Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y=\\dfrac{x+2}{x+5m}$ đồng biến trên khoảng $(-\\infty;-10)$?"
+  },
+  {
+   "item_id": "thptqg_59c78aa442d0",
+   "ref_id": "viexam_Math_0345_test_068_question_4_page_1_key_A_vqa#0",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 74,
+   "dropped": false,
+   "text": "Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số \\[ y =x^8+ (m - 1)x^5- (m^2- 1)x^4+ 1 \\] đạt cực tiểu tại $x = 0$?"
+  },
+  {
+   "item_id": "thptqg_2e70ece78374",
+   "ref_id": "viexam_Math_0220_test_041_question_40_page_5_key_D_vqa#0",
+   "containment": 0.701,
+   "same_options": false,
+   "shorter": 167,
+   "dropped": false,
+   "text": "Cho hai hàm số $f(x) = ax^3+ bx^2+ cx + \\dfrac{3}{4}$ và $g(x) = dx^2+ ex - \\dfrac{3}{4}$  $(a, b, c, d, e \\in \\mathbb{R})$. Biết rằng đồ thị của hàm số $y = f(x)$ và $y = g(x)$ cắt nhau tại ba điểm c"
+  },
+  {
+   "item_id": "thptqg_23d6791f6f01",
+   "ref_id": "viexam_Math_0345_test_068_question_4_page_1_key_A_vqa#0",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 74,
+   "dropped": false,
+   "text": "Có bao nhiêu giá trị nguyên của tham số $m$ để hàm số $y =x^8+ (m - 3)x^5- (m^2- 9)x^4+ 1$ đạt cực tiểu tại $x = 0$"
+  },
+  {
+   "item_id": "thptqg_9da1efa60c8b",
+   "ref_id": "viexam_Math_0152_test_026_question_36_page_4_key_D_vqa#0",
+   "containment": 1.0,
+   "same_options": false,
+   "shorter": 134,
+   "dropped": true,
+   "text": "Cho hình chóp $S.ABCD$ có đáy là hình vuông cạnh $a$, mặt bên $SAB$ là tam giác đều và nằm trong mặt phẳng vuông góc với mặt phẳng đáy (minh họa như hình vẽ bên). Khoảng cách từ $A$ đến mặt phẳng $(SB"
+  },
+  {
+   "item_id": "thptqg_03bcaad534f7",
+   "ref_id": "viexam_Math_0152_test_026_question_36_page_4_key_D_vqa#0",
+   "containment": 0.922,
+   "same_options": false,
+   "shorter": 116,
+   "dropped": true,
+   "text": "Cho hình chóp $S.ABCD$ có đáy là hình vuông cạnh $a$, mặt bên $SAB$ là tam giác đều và nằm trong mặt phẳng vuông góc với mặt phẳng đáy. Khoảng cách từ $C$ đến mặt phẳng $(SBD)$ bằng"
+  },
+  {
+   "item_id": "thptqg_6fb0c7cf4aef",
+   "ref_id": "viexam_Math_0347_test_068_question_21_page_3_key_B_vqa#1",
+   "containment": 0.511,
+   "same_options": false,
+   "shorter": 45,
+   "dropped": false,
+   "text": "Giá trị nhỏ nhất của của hàm số $f(x)=x^3-24x$ trên đoạn $[2;19]$ bằng"
+  },
+  {
+   "item_id": "thptqg_c3afa5238145",
+   "ref_id": "viexam_Math_0449_test_258_question_30_page_5_key_D_vqa#1",
+   "containment": 0.532,
+   "same_options": false,
+   "shorter": 94,
+   "dropped": false,
+   "text": "Cho hình chóp $S.ABC$ có đáy là tam giác đều cạnh $4a$, $SA$ vuông góc với mặt phẳng đáy, góc giữa mặt phẳng $(SBC)$ và mặt đáy bằng $60^\\\\circ$. Diện tích của mặt cầu ngoại tiếp hình chóp $S.ABC$ bằn"
+  },
+  {
+   "item_id": "thptqg_6614a5d249d4",
+   "ref_id": "viexam_Math_0449_test_258_question_30_page_5_key_D_vqa#1",
+   "containment": 0.532,
+   "same_options": false,
+   "shorter": 94,
+   "dropped": false,
+   "text": "Cho hình chóp \\( S.ABC\\) có đáy là tam giác đều cạnh \\( 4a\\), \\( SA\\) vuông góc với mặt phẳng đáy, góc giữa mặt phẳng \\(\\left(SBC\\right)\\) và mặt phẳng đáy bằng \\( 30^\\circ \\). Diện tích mặt cầu ngoại"
+  },
+  {
+   "item_id": "thptqg_18cfb2e3ef12",
+   "ref_id": "viexam_Math_0321_test_063_question_43_page_5_key_D_vqa#0",
+   "containment": 0.67,
+   "same_options": false,
+   "shorter": 103,
+   "dropped": false,
+   "text": "Cho hình lăng trụ đứng \\(ABC.A'B'C'\\) có đáy \\(ABC\\) là tam giác đều cạnh \\(a\\) và \\(AA'=2a\\). Gọi \\(M\\) là trung điểm cạnh \\(CC'\\) (tham khảo hình bên). Tính khoảng cách từ \\(M\\) đến mặt phẳng \\(\\lef"
+  },
+  {
+   "item_id": "thptqg_8f759b3e4878",
+   "ref_id": "viexam_Math_0449_test_258_question_30_page_5_key_D_vqa#1",
+   "containment": 0.532,
+   "same_options": false,
+   "shorter": 94,
+   "dropped": false,
+   "text": "Cho hình chóp $S.ABC$ có đáy là tam giác đều cạnh $2a$, $SA$ vuông góc với mặt phẳng đáy, góc giữa mặt phẳng $(SBC)$ và mặt phẳng đáy bằng $30^{\\circ}$. Diện tích của mặt cầu ngoại tiếp hình chóp $S.A"
+  },
+  {
+   "item_id": "thptqg_239bc464b18c",
+   "ref_id": "viexam_Math_0023_test_005_question_7_page_1_key_B_vqa#0",
+   "containment": 0.619,
+   "same_options": false,
+   "shorter": 42,
+   "dropped": false,
+   "text": "Số giao điểm của đồ thị hàm số $y=-x^3+7x$ với trục hoành là"
+  },
+  {
+   "item_id": "thptqg_13ac27247d98",
+   "ref_id": "viexam_Math_0152_test_026_question_36_page_4_key_D_vqa#0",
+   "containment": 0.526,
+   "same_options": false,
+   "shorter": 95,
+   "dropped": false,
+   "text": "Cho hình chóp \\(S.ABC\\) có đáy là tam giác vuông cân tại \\(C,~AC=3a\\) và \\(SA\\) vuông góc với mặt phẳng đáy. Khoảng cách từ \\(B\\) đến mặt phẳng \\(\\left( SAC \\right)\\) bằng"
+  },
+  {
+   "item_id": "thptqg_ee2569cb10a3",
+   "ref_id": "viexam_Math_0292_test_053_question_50_page_4_key_C_vqa#0",
+   "containment": 0.525,
+   "same_options": false,
+   "shorter": 101,
+   "dropped": false,
+   "text": "Cho hàm số $y=f\\left( x \\right)$ có đạo hàm $f'\\left( x \\right)=\\left( x-9 \\right)\\left( x^2-16 \\right)$, $\\forall x\\in \\mathbb{R}$. Có bao nhiêu giá trị nguyên dương của tham số $m$ để hàm số $g\\left"
+  },
+  {
+   "item_id": "thptqg_9f557a94d011",
+   "ref_id": "viexam_Math_0312_test_062_question_32_page_4_key_D_vqa#1",
+   "containment": 0.719,
+   "same_options": false,
+   "shorter": 64,
+   "dropped": false,
+   "text": "Cho hình chóp $S.ABCD$ có tất cả các cạnh bằng nhau. Góc giữa hai đường thẳng $SA$ và $CD$ bằng"
+  },
+  {
+   "item_id": "thptqg_7665b6181cee",
+   "ref_id": "viexam_Math_0152_test_026_question_36_page_4_key_D_vqa#0",
+   "containment": 0.683,
+   "same_options": false,
+   "shorter": 101,
+   "dropped": false,
+   "text": "Cho hình chóp $S.ABCD$ có đáy là hình vuông cạnh $a$, cạnh bên $SA$ vuông góc với mặt phẳng đáy và $SA=a\\sqrt{2}$. Khoảng cách từ $C$ đến mặt phẳng $(SBD)$ bằng"
+  },
+  {
+   "item_id": "thptqg_5af1aad9cf84",
+   "ref_id": "viexam_Math_0445_test_258_question_14_page_2_key_B_vqa#0",
+   "containment": 0.515,
+   "same_options": false,
+   "shorter": 97,
+   "dropped": false,
+   "text": "Cho hình chóp $S.ABC$ có đáy là tam giác vuông cân tại $A$, $AB=2a$, mặt bên $SAB$ là tam giác đều nằm trong mặt phẳng vuông góc với mặt phẳng đáy. Diện tích của mặt cầu ngoại tiếp hình chóp đã cho bằ"
+  }
+ ],
+ "dev": [
+  {
+   "item_id": "mathvi_algebra_train_691b7a7667",
+   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "containment": 0.517,
+   "same_options": false,
+   "shorter": 29,
+   "dropped": false,
+   "text": "Bao nhiêu số nguyên $n$ thỏa mãn $(n+3)(n-7) \\le 0$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_d69f7e9e00",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.579,
+   "same_options": false,
+   "shorter": 38,
+   "dropped": false,
+   "text": "Có bao nhiêu số nguyên dương $n$ thỏa mãn $200 < n^2 < 900$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_90c2f1a46c",
+   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "containment": 0.536,
+   "same_options": false,
+   "shorter": 28,
+   "dropped": false,
+   "text": "Bao nhiêu số nguyên $n$ thỏa mãn $(n-2)(n+4)<0$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_dcda15ac2f",
+   "ref_id": "thptqg_3b1df1fbdc1d",
+   "containment": 0.594,
+   "same_options": false,
+   "shorter": 32,
+   "dropped": false,
+   "text": "Với bao nhiêu giá trị nguyên của $x$ thì $x^2 < 7x$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_56010ced0a",
+   "ref_id": "thptqg_f90a27ebedfd",
+   "containment": 0.69,
+   "same_options": false,
+   "shorter": 29,
+   "dropped": false,
+   "text": "Bao nhiêu số nguyên, $x$, thỏa mãn $|5x - 3| \\le 7$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_97d713b8da",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.51,
+   "same_options": false,
+   "shorter": 49,
+   "dropped": false,
+   "text": "Có bao nhiêu số nguyên $n$ thỏa mãn bất phương trình $-8\\pi\\le n\\le10\\pi$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_5ddfa38ce6",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.561,
+   "same_options": false,
+   "shorter": 41,
+   "dropped": false,
+   "text": "Bao nhiêu số nguyên thỏa mãn bất phương trình $(x+3)^{2}\\leq1$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_89faab71e6",
+   "ref_id": "thptqg_7ce9e02c4239",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 78,
+   "dropped": false,
+   "text": "Tổng của tất cả các giá trị của $k$ sao cho phương trình $2x^2-kx+8=0$ có hai nghiệm nguyên phân biệt là gì?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_0febf082b5",
+   "ref_id": "thptqg_f54e472a88ed",
+   "containment": 0.59,
+   "same_options": false,
+   "shorter": 39,
+   "dropped": false,
+   "text": "Bao nhiêu cặp số nguyên dương $(x,y)$ thỏa mãn $x^2-y^2=51$?"
+  },
+  {
+   "item_id": "mathvi_algebra_train_82a56c46b7",
+   "ref_id": "thptqg_45a76a718434",
+   "containment": 0.512,
+   "same_options": false,
+   "shorter": 43,
+   "dropped": false,
+   "text": "Tìm giá trị nhỏ nhất của $x$ thỏa mãn phương trình $|3x+7|=26$."
+  },
+  {
+   "item_id": "mathvi_counting_and_probability_train_1bb19291d7",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.528,
+   "same_options": false,
+   "shorter": 36,
+   "dropped": false,
+   "text": "Có bao nhiêu số nguyên dương bốn chữ số là bội của 3?"
+  },
+  {
+   "item_id": "mathvi_counting_and_probability_train_7554cd5a90",
+   "ref_id": "thptqg_f54e472a88ed",
+   "containment": 0.692,
+   "same_options": false,
+   "shorter": 39,
+   "dropped": false,
+   "text": "Có bao nhiêu cặp số nguyên dương $(m,n)$ thỏa mãn $m^2 + n < 22?$"
+  },
+  {
+   "item_id": "mathvi_intermediate_algebra_train_8ccbed52e6",
+   "ref_id": "thptqg_d3dd2f9eb780",
+   "containment": 0.615,
+   "same_options": false,
+   "shorter": 39,
+   "dropped": false,
+   "text": "Có bao nhiêu giá trị nguyên của $n$ thỏa mãn $-50 < n^3 < 50$?"
+  },
+  {
+   "item_id": "mathvi_intermediate_algebra_train_d9581054f0",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.541,
+   "same_options": false,
+   "shorter": 37,
+   "dropped": false,
+   "text": "Bao nhiêu số nguyên dương $n$ thỏa mãn \\[(n + 8)(n - 3)(n-12)<0\\]"
+  },
+  {
+   "item_id": "mathvi_number_theory_train_b80e7e418d",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 38,
+   "dropped": false,
+   "text": "Có bao nhiêu số nguyên dương bốn chữ số chia hết cho $8$?"
+  },
+  {
+   "item_id": "mathvi_number_theory_train_9b6ab64d83",
+   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "containment": 0.519,
+   "same_options": false,
+   "shorter": 27,
+   "dropped": false,
+   "text": "Có bao nhiêu số nguyên lẻ là ước của 180?"
+  },
+  {
+   "item_id": "mathvi_prealgebra_train_ab3653f81d",
+   "ref_id": "thptqg_1c2e8ed8b8f7",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 30,
+   "dropped": false,
+   "text": "Bao nhiêu số nguyên thỏa mãn $-4 \\le 2x+1 \\le 6$?"
+  },
+  {
+   "item_id": "mathvi_prealgebra_train_bf6cb6d352",
+   "ref_id": "thptqg_31ff7e7162bd",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 20,
+   "dropped": false,
+   "text": "Làm tròn đến hàng trăm: 18.4851"
+  },
+  {
+   "item_id": "mathvi_prealgebra_train_7ae4063b20",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.576,
+   "same_options": false,
+   "shorter": 33,
+   "dropped": false,
+   "text": "Có bao nhiêu số nguyên (dương và âm) là ước của 20?"
+  },
+  {
+   "item_id": "mathvi_prealgebra_train_30eb55a20b",
+   "ref_id": "thptqg_6feacf28af96",
+   "containment": 0.55,
+   "same_options": false,
+   "shorter": 60,
+   "dropped": false,
+   "text": "Có bao nhiêu giá trị nguyên dương của $x$ là nghiệm của bất phương trình $10 < -x + 13$?"
+  },
+  {
+   "item_id": "mathvi_prealgebra_train_d9f1c7a404",
+   "ref_id": "thptqg_0903ccaec03f",
+   "containment": 0.5,
+   "same_options": false,
+   "shorter": 34,
+   "dropped": false,
+   "text": "Bao nhiêu số nguyên dương 3 chữ số chia hết cho 7?"
+  }
+ ]
+}

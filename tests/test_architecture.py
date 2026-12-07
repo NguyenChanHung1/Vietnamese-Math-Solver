@@ -7,13 +7,14 @@ import pytest
 
 SRC = Path(__file__).resolve().parents[1] / "src"
 WEB = ("fastapi", "starlette", "uvicorn")
-FIRST_PARTY = ("api", "core", "models", "services", "evaluation", "main", "cli")
+FIRST_PARTY = ("api", "core", "models", "services", "evaluation", "training", "main", "cli")
 
 # package -> internal modules it may import (prefix match)
 ALLOWED = {
     "services": ("services", "models", "core.config"),
     "models": ("models",),
     "evaluation": ("evaluation", "services", "models", "core.config"),
+    "training": ("training", "evaluation", "services", "models", "core.config"),
 }
 
 
