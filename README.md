@@ -115,6 +115,27 @@ is a duplicate when ≥80% of the shorter text's character n-grams occur in the 
 The threshold was set by reading pairs: ≥0.9 is the same problem, 0.5–0.75 is the same problem type with different numbers.
 Result: 2 national-exam questions dropped; all pairs from 0.5 up are listed in `data/sft/dedup_report.json`.
 
+### Problem images (Task 4.3)
+
+`make sft-images` (or `uv run python scripts/render_problems.py`) typesets every problem as an exam-style page
+with XeLaTeX and saves it as PNG in `data/sft/images/<split>/<id>.png` (CPU only, ~15 minutes for 15k problems
+with 18 processes; images that already exist are skipped). `make sft-images SAMPLE=20` renders a few to look at.
+
+- Every image gets its own look, drawn from a generator seeded with the problem id (the same image on every run):
+  text and math font (Times New Roman in 40% of images, also TeX Gyre Termes, Latin Modern, Tinos, Noto Serif,
+  DejaVu Serif, Pagella, Arial), 11–14pt, line spacing, a 11–18cm text width, a "Câu 12:" / "Bài 3." / "Ví dụ 5."
+  label or none, label colour, background tint, margins, and 800–1500 pixels across a full line.
+- GSM8K problems are plain text and are escaped; MATH and national-exam problems are LaTeX.
+- The 548 `[asy]` figures of MATH are drawn by Asymptote with the page's fonts, where they were in the text.
+  [scripts/asy/](scripts/asy) holds stand-ins for the AoPS helpers they use (`rightanglemark`, `foot`, `MP`, `D`, …).
+- `renders.jsonl` lists each image with its size and style; `failures.jsonl` lists the problems that could not be
+  rendered, with the log. Of 15,073 problems, 14,884 have an image. The 189 others are left out of training: 175
+  MATH translations with Chinese characters in them (a glyph missing from the font fails the render instead of
+  being dropped silently), 8 with LaTeX broken by the translation, 6 figures that need AoPS-only modules or have
+  broken code.
+- Not covered by these sources: variation tables and function graphs as in Vietnamese exams; they need synthetic
+  problems.
+
 ## Code layout
 
 ```
@@ -126,7 +147,7 @@ src/
   models/              solve.py (SolveResult) · health.py (data schemas only)
   services/            solver.py (SolverPipeline) · preprocess · prompts · vlm_client · parser · streaming · answer_match
   evaluation/          dataset (data/eval) · runner (scoring, reports) · options (comparing values with A–D) · `python -m evaluation`
-  training/            sources (normalising the SFT data) · dedup (removing overlaps with the evaluation set)
+  training/            sources (normalising the SFT data) · dedup (removing overlaps with the evaluation set) · render (problem → LaTeX page)
 ```
 
 `services/` is the solver and knows nothing about HTTP, so the CLI, evaluation and fine-tuning can reuse it: it imports
@@ -136,7 +157,7 @@ schemas. `tests/test_architecture.py` enforces these rules.
 ## Development
 
 ```bash
-make test           # 182 unit tests, with a fake model server, no GPU needed
+make test           # 189 unit tests, with a fake model server, no GPU needed
 make dev            # API with auto-reload
 make smoke          # CLI: python -m cli <image> --brief
 make check-format   # run the prompt on data/samples, report format/answer/language

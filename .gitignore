@@ -13,3 +13,5 @@ data/eval/images/
 
 # SFT splits are rebuilt by scripts/build_sft_data.py (manifest.json and dedup_report.json are kept)
 data/sft/*.jsonl
+# rendered by scripts/render_problems.py (~15k PNGs)
+data/sft/images/

@@ -3,7 +3,7 @@
 SAMPLE ?= data/samples/geo_01.png
 API ?= http://localhost:8080
 
-.PHONY: help install download vlm vlm-stop vlm-logs api dev test smoke check-format eval-data eval solve health
+.PHONY: help install download vlm vlm-stop vlm-logs api dev test smoke check-format eval-data eval sft-data sft-images solve health
 
 help:  ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-13s %s\n", $$1, $$2}'
@@ -43,6 +43,12 @@ eval-data:  ## download the ViExam math eval set into data/eval (images are not 
 
 eval:  ## score the solver on data/eval (CONFIG=base_no_ocr LIMIT=40 MAX_SIDE=1536); resumable
 	uv run python -m evaluation --config $(or $(CONFIG),base_no_ocr) $(if $(LIMIT),--limit $(LIMIT)) $(if $(MAX_SIDE),--max-side $(MAX_SIDE))
+
+sft-data:  ## build the SFT splits into data/sft (Task 4.1)
+	uv run --group sft python scripts/build_sft_data.py
+
+sft-images:  ## render the SFT problems as exam-style images (Task 4.3; SAMPLE=20 to try a few)
+	uv run python scripts/render_problems.py $(if $(SAMPLE),--sample $(SAMPLE) --out results/render_sample)
 
 health:  ## query the running API
 	@curl -s $(API)/health; echo
