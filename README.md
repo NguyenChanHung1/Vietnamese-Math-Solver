@@ -136,6 +136,31 @@ with 18 processes; images that already exist are skipped). `make sft-images SAMP
 - Not covered by these sources: variation tables and function graphs as in Vietnamese exams; they need synthetic
   problems.
 
+### Training targets (Task 4.4)
+
+`uv run --group sft python scripts/build_targets.py --show 20` turns each problem's reference solution (from the
+source dataset) into the reply format of the solver and writes `data/sft/targets/<split>.jsonl` (id, image, answer,
+target, length in Qwen tokens) and `report.json`. No model is called; the build takes ~20 seconds.
+
+```
+<problem> the problem as printed in the image ([asy] figures become "(Hình vẽ)") </problem>
+<think></think>                       empty: the sources have no separate reasoning
+1. ... 2. ...                          the reference solution, split into steps of 150+ characters,
+                                       never inside a formula; boxes inside the steps removed
+\boxed{verified answer}
+```
+
+| split | problems | targets | target tokens (mean / p95 / max) |
+|---|---|---|---|
+| train | 13,777 | 13,221 | 247 / 527 / 1,704 |
+| val | 1,114 | 1,088 | 236 / 468 / 1,373 |
+
+Dropped from train: 336 solutions with Chinese characters, 178 problems without an image (Task 4.3), 21 whose
+translated solution boxes a different answer than the verified one, 20 with the translator's own words left in
+("dịch sang tiếng Việt là ..."), and 1 over 2,048 tokens (the generation limit). One epoch is ~14.2M tokens
+(534 prompt + ~296 image + ~247 target per sample). The targets keep the quality of the machine translation
+(some English words, occasionally a weak argument that still reaches the right answer).
+
 ## Code layout
 
 ```
@@ -147,7 +172,7 @@ src/
   models/              solve.py (SolveResult) · health.py (data schemas only)
   services/            solver.py (SolverPipeline) · preprocess · prompts · vlm_client · parser · streaming · answer_match
   evaluation/          dataset (data/eval) · runner (scoring, reports) · options (comparing values with A–D) · `python -m evaluation`
-  training/            sources (normalising the SFT data) · dedup (removing overlaps with the evaluation set) · render (problem → LaTeX page)
+  training/            sources (normalising the SFT data) · dedup (removing overlaps with the evaluation set) · render (problem → LaTeX page) · targets (reference solution → training target)
 ```
 
 `services/` is the solver and knows nothing about HTTP, so the CLI, evaluation and fine-tuning can reuse it: it imports
@@ -157,7 +182,7 @@ schemas. `tests/test_architecture.py` enforces these rules.
 ## Development
 
 ```bash
-make test           # 189 unit tests, with a fake model server, no GPU needed
+make test           # 195 unit tests, with a fake model server, no GPU needed
 make dev            # API with auto-reload
 make smoke          # CLI: python -m cli <image> --brief
 make check-format   # run the prompt on data/samples, report format/answer/language

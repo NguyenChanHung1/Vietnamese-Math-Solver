@@ -1,0 +1,49 @@
+{
+ "tokenizer": "Qwen2.5-VL-3B-Instruct",
+ "splits": {
+  "train": {
+   "problems": 13777,
+   "targets": 13221,
+   "by_source": {
+    "gsm8k_vi": 6649,
+    "math_vi": 6572
+   },
+   "dropped": {
+    "chinese characters": 336,
+    "no image (Task 4.3 failure)": 178,
+    "reference answer differs from the verified one": 21,
+    "translator's words in the solution": 20,
+    "target over 2048 tokens": 1
+   },
+   "target_tokens": {
+    "total": 3270375,
+    "mean": 247,
+    "p50": 208,
+    "p95": 527,
+    "max": 1704
+   }
+  },
+  "val": {
+   "problems": 1114,
+   "targets": 1088,
+   "by_source": {
+    "gsm8k_vi": 736,
+    "math_vi": 352
+   },
+   "dropped": {
+    "chinese characters": 14,
+    "no image (Task 4.3 failure)": 9,
+    "translator's words in the solution": 1,
+    "translation loops": 1,
+    "reference answer differs from the verified one": 1
+   },
+   "target_tokens": {
+    "total": 256571,
+    "mean": 236,
+    "p50": 204,
+    "p95": 468,
+    "max": 1373
+   }
+  }
+ }
+}

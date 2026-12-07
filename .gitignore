@@ -15,3 +15,5 @@ data/eval/images/
 data/sft/*.jsonl
 # rendered by scripts/render_problems.py (~15k PNGs)
 data/sft/images/
+# built by scripts/build_targets.py (report.json is kept)
+data/sft/targets/*.jsonl
