@@ -1,7 +1,5 @@
 """python -m evaluation --config base_no_ocr [--limit 50] [--max-side 1536] [--tag x] [--source viexam]
    python -m evaluation --rescore [RUN ...]   re-score saved runs (after scoring/label changes), no GPU
-   python -m evaluation --judge-prepare RUN [--shards 16]   inputs for grading the reasoning (task 3.4)
-   python -m evaluation --judge-report RUN    aggregate the verdicts into judge/summary.json, report.md
 
 Results go to results/<config>_<prompt>_ms<max_side>[_adapter][_tag]/; re-running the same
 command resumes. results/ablation.md is regenerated after every run.
@@ -11,7 +9,6 @@ import asyncio
 from pathlib import Path
 
 from core.config import get_settings
-from evaluation import judge
 from evaluation.dataset import DEFAULT_LABELS, load_eval_set
 from evaluation.runner import CONFIGS, RESULTS_DIR, ablation_table, rescore, run_eval, run_name, select
 
@@ -27,22 +24,7 @@ def main() -> None:
     ap.add_argument("--tag", help="suffix for the run directory")
     ap.add_argument("--rescore", nargs="*", metavar="RUN",
                     help="re-score finished runs from saved outputs, no GPU (no RUN: all in results/)")
-    ap.add_argument("--judge-prepare", metavar="RUN", help="write the judge's input shards for a run")
-    ap.add_argument("--shards", type=int, default=16)
-    ap.add_argument("--judge-report", metavar="RUN", help="aggregate the judge's verdicts for a run")
     args = ap.parse_args()
-
-    if args.judge_prepare:
-        labels = Path(args.labels)
-        paths = judge.prepare(RESULTS_DIR / args.judge_prepare, load_eval_set(labels, require_images=False),
-                              labels.parent, args.shards)
-        print(f"{len(paths)} shards in {paths[0].parent}")
-        return
-    if args.judge_report:
-        s = judge.write_summary(RESULTS_DIR / args.judge_report)
-        print(f"judged {s['judged']} (not yet {s['not_judged']}): accuracy {s['accuracy']:.1%}, "
-              f"reasoning-verified {s['reasoning_verified_accuracy']:.1%}")
-        return
 
     if args.rescore is not None:
         items = load_eval_set(Path(args.labels), require_images=False, include_excluded=True)
