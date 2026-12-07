@@ -15,8 +15,11 @@ OPTS = {"A": "(5;6)", "B": "(4;5)", "C": "(2;3)", "D": "8"}
 
 
 def _item(i=1, gt="C", fmt="mcq", options=None):
-    return EvalItem(id=f"q{i}", image=f"images/q{i}.png", source="viexam", format=fmt, gt_answer=gt,
-                    options=options)
+    """MCQ: gt is the letter (the answer becomes its option's value); open: gt is the answer."""
+    if fmt == "open":
+        return EvalItem(id=f"q{i}", image=f"images/q{i}.png", source="viexam", format=fmt, gt_answer=gt)
+    return EvalItem(id=f"q{i}", image=f"images/q{i}.png", source="viexam", format=fmt, gt_letter=gt,
+                    gt_answer=options[gt] if options else gt, options=options)
 
 
 def test_extract_options_inline_and_multiline():
@@ -46,25 +49,35 @@ def test_two_readings_must_agree_and_be_distinct():
 
 
 @pytest.mark.parametrize(
-    "pred, truncated, problem, expected",
+    "pred, truncated, expected",
     [
-        ("C", False, None, ("correct", "choice", "C")),
-        ("B. (4;5)", False, None, ("wrong", "choice", "B")),
-        ("(2;3)", False, PROBLEM, ("correct", "option_value_model", "C")),  # model's own transcription
-        ("(2;3)", False, "no options", ("not_choice", None, None)),
-        (None, True, None, ("truncated", None, None)),
-        (None, False, None, ("no_answer", None, None)),
+        ("C", False, ("correct", "choice", "C")),
+        ("B. (4;5)", False, ("wrong", "choice", "B")),
+        ("(2; 3)", False, ("correct", "option_value", "C")),  # the value itself
+        ("8.0", False, ("wrong", "option_value", "D")),
+        ("42", False, ("not_choice", None, None)),
+        (None, True, ("truncated", None, None)),
+        (None, False, ("no_answer", None, None)),
     ],
 )
-def test_outcome_mcq(pred, truncated, problem, expected):
-    assert outcome(_item(), pred, truncated, problem) == expected
+def test_outcome_mcq(pred, truncated, expected):
+    item = _item(options=OPTS)
+    assert item.gt_answer == "(2;3)" and item.gt_letter == "C"
+    assert outcome(item, pred, truncated) == expected
 
 
-def test_dataset_options_take_precedence_over_the_transcription():
-    item = _item(gt="C", options=OPTS)
-    assert outcome(item, "(2;3)", False, "A. 1 B. 2 C. 3 D. (2;3)") == ("correct", "option_value", "C")
-    assert outcome(item, "8", False, None) == ("wrong", "option_value", "D")
-    assert outcome(item, "42", False, None) == ("not_choice", None, None)
+def test_option_printed_twice_both_letters_are_right():
+    opts = {"A": "x = -1", "B": "x = 1", "C": "x = 0", "D": "x = 0"}  # exam typo, key D
+    item = _item(gt="D", options=opts)
+    assert outcome(item, "C", False) == ("correct", "choice", "C")
+    assert outcome(item, "x=0", False) == ("correct", "option_value", "D")
+    assert outcome(item, "B", False)[0] == "wrong"
+
+
+def test_options_drawn_as_figures_need_the_letter():
+    item = _item(gt="D")  # no option texts
+    assert outcome(item, "D", False) == ("correct", "choice", "D")
+    assert outcome(item, "hình tứ diện", False) == ("not_choice", None, None)
 
 
 def test_outcome_open_question():
@@ -139,9 +152,11 @@ async def test_boxed_values_and_rescore(eval_dir, settings, tmp_path):
     assert s["correct"] == 0 and s["outcomes"] == {"not_choice": 3}  # no options known yet
 
     # options added to the labels later: re-score the saved outputs, no generation
-    with_opts = [it.model_copy(update={"options": OPTS}) for it in items]
+    with_opts = [it.model_copy(update={"options": OPTS, "gt_answer": OPTS[it.gt_letter]}) for it in items]
     s = rescore(out, with_opts)
     assert s["correct"] == 2
-    assert s["option_value_mapped"]["dataset"] == {"n": 3, "correct": 2}
+    assert s["option_value_mapped"] == {"n": 3, "correct": 2}
+    rec = {r["id"]: r for r in map(json.loads, (out / "predictions.jsonl").read_text().splitlines())}["q2"]
+    assert (rec["gt_answer"], rec["gt_letter"], rec["pred_choice"]) == ("(4;5)", "B", "C")  # labels refreshed
     assert s["prompt_version"] == "v7" and s["run"] == "run"  # settings of the original run kept
     assert "Accuracy 2/3" in (out / "report.md").read_text()

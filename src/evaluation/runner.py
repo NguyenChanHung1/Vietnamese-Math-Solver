@@ -4,15 +4,16 @@ Every prediction is appended to results/<run>/predictions.jsonl as soon as it fi
 long run can be interrupted and resumed (already-scored ids are skipped). summary.json and
 report.md are rewritten at the end; results/ablation.md compares all runs.
 
-Multiple choice: an answer is correct when the boxed letter is the reference, or when the boxed
-value equals exactly one option and that option is the reference (evaluation.options). Whether the
-model writes the letter or the value does not matter; only the math does.
+References are values (evaluation.dataset). Multiple choice: a boxed letter stands for the text of
+its option; a boxed value is compared with the options and is correct when every option it equals
+is the reference (evaluation.options). Whether the model writes the letter or the value does not
+matter; only the math does.
 
 Outcome of one question (exactly one):
-  correct      answer matches the reference (services.answer_match / the option letter)
+  correct      answer matches the reference (services.answer_match / the reference option)
   wrong        an answer was given and it is wrong
-  not_choice   multiple choice, but the boxed answer names no option letter and its value
-               matches none of the options (dataset options, else the model's transcription)
+  not_choice   multiple choice, but the boxed answer is no option letter and its value equals
+               none of the options (or equals the reference and a wrong option alike)
   no_answer    no \\boxed{} answer could be parsed
   truncated    hit max_tokens before answering (usually a reasoning loop)
   error        the VLM request failed
@@ -30,7 +31,7 @@ from typing import Any
 
 from core.config import PROJECT_ROOT, Settings
 from evaluation.dataset import EvalItem
-from evaluation.options import extract_options, option_for_value
+from evaluation.options import gold_letters, matching_options
 from services.answer_match import answers_match, choice_letter
 from services.prompts import PROMPT_VERSION
 from services.solver import OCREngine, SolverPipeline
@@ -84,26 +85,33 @@ def select(items: list[EvalItem], limit: int | None, seed: int = 0) -> list[Eval
 def outcome(
     item: EvalItem, final_answer: str | None, truncated: bool, problem: str | None = None
 ) -> tuple[str, str | None, str | None]:
-    """(outcome, match method, chosen option letter) for one question."""
+    """(outcome, match method, chosen option letter) for one question.
+
+    `problem` (the model's transcription) is unused since every question's options are in the labels.
+    """
     if final_answer is None:
         return ("truncated" if truncated else "no_answer"), None, None
-    if item.format == "mcq":
-        letter, method = choice_letter(final_answer), "choice"
-        if letter is None and item.options:
-            letter, method = option_for_value(final_answer, item.options), "option_value"
-        elif letter is None:  # no dataset options: fall back to the model's own transcription
-            letter, method = option_for_value(final_answer, extract_options(problem)), "option_value_model"
-        if letter is None:
-            return "not_choice", None, None
-        return ("correct" if letter == item.gt_answer.upper() else "wrong"), method, letter
-    m = answers_match(final_answer, item.gt_answer)
-    return ("correct" if m.correct else "wrong"), m.method, None
+    if item.format == "open":
+        m = answers_match(final_answer, item.gt_answer)
+        return ("correct" if m.correct else "wrong"), m.method, None
+    good = gold_letters(item.options, item.gt_letter) if item.options else {item.gt_letter}
+    letter = choice_letter(final_answer)
+    if letter is not None:
+        return ("correct" if letter in good else "wrong"), "choice", letter
+    hits = set(matching_options(final_answer, item.options)) if item.options else set()
+    if not hits:
+        return "not_choice", None, None
+    if hits <= good:
+        return "correct", "option_value", item.gt_letter if item.gt_letter in hits else min(hits)
+    if hits & good:  # equal to the reference and to a wrong option: ambiguous
+        return "not_choice", None, None
+    return "wrong", "option_value", min(hits) if len(hits) == 1 else None
 
 
 async def solve_one(pipeline: SolverPipeline, item: EvalItem, root: Path, use_ocr: bool) -> dict[str, Any]:
     rec: dict[str, Any] = {
         "id": item.id, "source": item.source, "format": item.format, "medium": item.medium,
-        "gt_answer": item.gt_answer,
+        "gt_answer": item.gt_answer, "gt_letter": item.gt_letter,
     }
     try:
         r = await pipeline.solve(item.image_path(root).read_bytes(), use_ocr=use_ocr, request_id=item.id)
@@ -200,6 +208,7 @@ async def run_eval(
 
 
 def _rescore_record(item: EvalItem, rec: dict) -> dict:
+    rec = {**rec, "gt_answer": item.gt_answer, "gt_letter": item.gt_letter}  # labels may have changed
     if rec["outcome"] == "error":
         return rec
     out, method, letter = outcome(item, rec.get("pred"), rec.get("truncated", False), rec.get("problem"))
@@ -256,11 +265,10 @@ def summarize(records: list[dict]) -> dict[str, Any]:
     return {
         **_acc(records),
         "outcomes": dict(Counter(r["outcome"] for r in records).most_common()),
-        # MCQ answers boxed as a value; letter found via dataset options / the model's transcription
+        # MCQ answers boxed as a value (not a letter) that equal an option
         "option_value_mapped": {
-            src: {"n": sum(r.get("match_method") == m for r in records),
-                  "correct": sum(r.get("match_method") == m and r["outcome"] == "correct" for r in records)}
-            for src, m in (("dataset", "option_value"), ("model", "option_value_model"))
+            "n": sum(r.get("match_method") == "option_value" for r in records),
+            "correct": sum(r.get("match_method") == "option_value" and r["outcome"] == "correct" for r in records),
         },
         "by": {k: {v: _acc(rs) for v, rs in sorted(g.items())} for k, g in groups.items()},
         "format_ok_rate": round(sum(r["format_ok"] for r in ok) / len(ok), 4) if ok else None,
@@ -268,7 +276,7 @@ def summarize(records: list[dict]) -> dict[str, Any]:
         "completion_tokens_mean": round(sum(r["completion_tokens"] for r in ok) / len(ok), 1) if ok else None,
         # A model that always says "A" scores ~25% on balanced A-D data: show the bias.
         "mcq_pred_letters": dict(sorted(Counter(r.get("pred_choice") or "-" for r in mcq).items())),
-        "mcq_gold_letters": dict(sorted(Counter(r["gt_answer"] for r in mcq).items())),
+        "mcq_gold_letters": dict(sorted(Counter(r.get("gt_letter") or "-" for r in mcq).items())),
     }
 
 
@@ -285,8 +293,8 @@ def render_report(s: dict[str, Any], records: list[dict]) -> str:
         f"**Accuracy {s['correct']}/{s['n']} = {s['accuracy']:.1%}** · format_ok {_f(s['format_ok_rate'], '.1%')} · "
         f"latency p50 {_f(lat['p50'], '.1f', 1000)}s, p95 {_f(lat['p95'], '.1f', 1000)}s · "
         f"{_f(s['completion_tokens_mean'], '.0f')} tokens/answer", "",
-        "MCQ answers boxed as a value and mapped to an option: "
-        + ", ".join(f"{v['n']} via {k} options ({v['correct']} correct)" for k, v in s["option_value_mapped"].items()),
+        f"MCQ answers boxed as a value equal to an option: {s['option_value_mapped']['n']} "
+        f"({s['option_value_mapped']['correct']} correct)",
         "",
         "| outcome | n |", "|---|---|", *[f"| {k} | {v} |" for k, v in s["outcomes"].items()], "",
     ]

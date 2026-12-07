@@ -10,9 +10,11 @@ Output:
   data/eval/manifest.json        source, dataset revision, counts (committed)
 
 labels.jsonl fields: id, image, source, format (mcq|open), medium (print|photo|handwritten),
-lang, gt_answer, gt_problem (transcription, null when unknown), meta.
+lang, gt_letter (the correct option), gt_answer (its value: the option text once the options are
+known, see evaluation.dataset), gt_problem (transcription, null when unknown), options, meta.
 Rows from other sources already in labels.jsonl (e.g. your own photos, source "real") are kept,
-and so are "options" (scripts/extract_options.py) and "gt_problem" added to ViExam rows later.
+and so are "options" (scripts/extract_options.py or by hand), "gt_problem" and the notes in
+"meta" added to ViExam rows later.
 
 ViExam is an evaluation benchmark: never train on it (Phase 4 must de-duplicate against it).
 
@@ -25,6 +27,8 @@ import sys
 from pathlib import Path
 
 import httpx
+
+from evaluation.dataset import value_answer
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "eval"
@@ -85,8 +89,10 @@ def label(row: dict) -> dict:
         "format": "mcq",
         "medium": "print",
         "lang": "vi",
-        "gt_answer": row["ground_truth"],
+        "gt_letter": row["ground_truth"],
+        "gt_answer": row["ground_truth"],  # replaced by the option's value once options are known
         "gt_problem": None,
+        "options": None,
         "meta": {"orig_id": row["ID"], "subject": row["subject"]},
     }
 
@@ -127,6 +133,8 @@ async def main() -> None:
             for key in ("options", "gt_problem"):
                 if prev.get(key):
                     lab[key] = prev[key]
+            lab["meta"] = {**prev.get("meta", {}), **lab["meta"]}
+            value_answer(lab)
         kept = [x for x in old_rows if x.get("source") != "viexam"]
     with labels_path.open("w", encoding="utf-8") as f:
         for x in kept + labels:
@@ -137,7 +145,8 @@ async def main() -> None:
         "viexam": {
             "dataset": DATASET, "config": CONFIG, "split": SPLIT, "subject": SUBJECT,
             "revision": revision, "license": "MIT", "count": len(labels),
-            "answers": dict(sorted(Counter(x["gt_answer"] for x in labels).items())),
+            "answer_letters": dict(sorted(Counter(x["gt_letter"] for x in labels).items())),
+            "with_options": sum(bool(x["options"]) for x in labels),
             "note": "evaluation only: never use for training",
         },
         "other_sources": dict(Counter(x["source"] for x in kept)),

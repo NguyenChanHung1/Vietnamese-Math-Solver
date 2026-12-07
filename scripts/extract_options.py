@@ -3,7 +3,9 @@
 ViExam ships only the image and the correct letter, so the option texts are read from the image
 with the VLM, twice at different resolutions. A question gets "options" only when both readings
 find four options, agree on every one, and the four are distinct. The rest are listed in
-data/eval/options_review.json for a manual look (fill "options" by hand to fix one).
+data/eval/options_review.json for a manual look (fill "options" by hand to fix one, set
+"gt_answer" to the correct option's text and add "options_from": "manual" to "meta").
+Storing options also turns the answer into a value: gt_answer becomes the text of option gt_letter.
 
 Needs the VLM server (make vlm). Re-running only reads questions that still have no options.
 
@@ -32,7 +34,8 @@ async def main() -> None:
     labels = Path(args.labels)
     lines = [ln for ln in labels.read_text(encoding="utf-8").splitlines() if ln.strip()]
     items = [EvalItem.model_validate_json(ln) for ln in lines]
-    todo = [x for x in items if x.format == "mcq" and not x.options][: args.limit]
+    todo = [x for x in items if x.format == "mcq" and not x.options
+            and not x.meta.get("options_are_figures")][: args.limit]
     side_a, side_b = (int(s) for s in args.sides.split(","))
 
     client = VLMClient(get_settings().vlm)
@@ -47,6 +50,8 @@ async def main() -> None:
             b, raw_b = await read_options(client, data, side_b)
         if options_agree(a, b) and options_distinct(a):
             item.options = a
+            item.gt_answer = a[item.gt_letter]
+            item.meta["options_from"] = "vlm_two_readings"
         else:
             reason = ("missing" if not a or not b else "disagree" if not options_agree(a, b) else "duplicate")
             review.append({"id": item.id, "reason": reason, f"read_{side_a}": raw_a, f"read_{side_b}": raw_b})

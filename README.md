@@ -77,16 +77,19 @@ Base model, không OCR, prompt v7, greedy. Chạy bằng `make eval` (vLLM `MAX_
 
 | max_side | **accuracy** | không trả lời được* | latency p50 / p95 |
 |---|---|---|---|
-| 1024 | **32.9%** (150/456) | 69 | 15.4s / 68.5s |
-| 1536 | 32.7% (149/456) | 69 | 20.6s / 81.7s |
+| 1024 | **32.9%** (150/456) | 68 | 15.4s / 68.5s |
+| 1536 | 32.7% (149/456) | 68 | 20.6s / 81.7s |
 
-- Một câu tính là đúng khi model đóng khung đúng chữ cái, *hoặc* đóng khung giá trị (`\boxed{213}`) trùng đúng
-  một phương án và đó là phương án đúng. Model ghi chữ cái hay ghi giá trị không quan trọng, chỉ tính đúng/sai về toán.
-- Phương án A–D của mỗi câu đọc từ ảnh một lần ([scripts/extract_options.py](scripts/extract_options.py)): đọc hai lần
-  ở 1536px và 2048px, chỉ lưu vào `labels.jsonl` khi hai lần khớp nhau và 4 phương án khác nhau → 432/456 câu
-  (12/12 câu kiểm tra tay khớp ảnh). 24 câu còn lại ở `data/eval/options_review.json`; với chúng runner dùng phương
-  án model tự chép trong `<problem>`.
-- \* 36 câu giá trị không trùng phương án nào, 31 câu lặp đến hết 2048 token, 2 câu không có `\boxed{}`.
+- Nhãn là **giá trị**, cùng dạng với dữ liệu train: `gt_answer` là nội dung phương án đúng (`(-1; 3)`, `x = 0`, hay
+  một mệnh đề), chữ cái giữ riêng ở `gt_letter`. Model đóng khung chữ cái thì chữ cái được thay bằng nội dung phương
+  án đó; đóng khung giá trị thì giá trị phải bằng phương án đúng và không bằng phương án sai nào. Model ghi chữ cái
+  hay ghi giá trị không quan trọng, chỉ tính đúng/sai về toán.
+- Phương án A–D của 454/456 câu nằm trong `labels.jsonl`: 432 câu đọc tự động
+  ([scripts/extract_options.py](scripts/extract_options.py): đọc hai lần ở 1536px và 2048px, chỉ giữ khi khớp nhau
+  và 4 phương án khác nhau; 12/12 câu kiểm tra tay khớp ảnh), 22 câu đọc tay từ ảnh (`meta.options_from: manual`;
+  một câu đề in trùng C = D = `x = 0`, chọn chữ nào trong hai cũng đúng). 2 câu phương án là hình vẽ
+  (`meta.options_are_figures`) nên đáp án vẫn là chữ cái.
+- \* 35 câu giá trị không trùng phương án nào, 31 câu lặp đến hết 2048 token, 2 câu không có `\boxed{}`.
 - Khoảng tin cậy 95% cỡ ±4 điểm; 1536px không giúp gì mà chậm hơn 34% → giữ `max_side: 1024`.
 - Latency đo khi 16 request chạy cùng lúc, không phải latency một người dùng; bỏ các câu bị cắt thì p95 là 31s.
 - Đổi luật chấm hoặc nhãn → `python -m evaluation --rescore` chấm lại mọi run từ output đã lưu, không cần GPU.
@@ -117,7 +120,7 @@ src/
   core/                config · event_handlers (lifespan) · errors · messages (mã lỗi) · concurrency · observability (log JSON, request id)
   models/              solve.py (SolveResult) · health.py — chỉ schema dữ liệu
   services/            solver.py (SolverPipeline) · preprocess · prompts · vlm_client · parser · streaming · answer_match
-  evaluation/          dataset (data/eval) · runner (chấm điểm, báo cáo) · options (map giá trị → A–D) · `python -m evaluation`
+  evaluation/          dataset (data/eval) · runner (chấm điểm, báo cáo) · options (so giá trị với A–D) · `python -m evaluation`
   training/            sources (chuẩn hóa dữ liệu SFT) · dedup (lọc trùng với tập đánh giá)
 ```
 
@@ -128,7 +131,7 @@ schema dữ liệu. `tests/test_architecture.py` kiểm tra các luật này.
 ## Phát triển
 
 ```bash
-make test           # 169 unit test, dùng server giả, không cần GPU
+make test           # 175 unit test, dùng server giả, không cần GPU
 make dev            # API tự reload khi sửa code
 make smoke          # CLI: python -m cli <ảnh> --brief
 make check-format   # chạy prompt trên data/samples, báo format/đáp án/ngôn ngữ

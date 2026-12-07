@@ -1,11 +1,10 @@
-"""Multiple choice: the options A-D of a question, and mapping a boxed value to its letter.
+"""Multiple choice: the options A-D of a question, and mapping a boxed value to its options.
 
-The model may box the value ("(2;3)", "213") instead of the letter; the value counts as the
-letter of the single option it equals (evaluation.runner).
+The reference answer is a value (the text of the correct option). The model may box that value
+("(2;3)", "213") or a letter; a letter stands for the text of its option (evaluation.runner).
 
-Options come from the dataset (labels.jsonl "options", read once from the image by
-scripts/extract_options.py and cross-checked) and, when the dataset has none, from the model's
-own <problem> transcription.
+Options are stored in labels.jsonl: read from the image twice by scripts/extract_options.py and
+kept when the readings agree, or filled in by hand.
 """
 from __future__ import annotations
 
@@ -63,9 +62,19 @@ def options_distinct(opts: dict[str, str]) -> bool:
     return len(set(vals)) == 4
 
 
+def gold_letters(options: dict[str, str], gt_letter: str) -> set[str]:
+    """Letters whose option is the reference answer (more than one if the exam prints it twice)."""
+    return {gt_letter} | {k for k, v in options.items() if _norm(v) == _norm(options[gt_letter])}
+
+
+def matching_options(value: str, options: dict[str, str]) -> list[str]:
+    """Letters of all options equal to `value`."""
+    return [k for k, v in options.items() if answers_match(value, v).correct]
+
+
 def option_for_value(value: str, options: dict[str, str]) -> str | None:
     """The single option equal to `value`, else None."""
-    hits = [k for k, v in options.items() if answers_match(value, v).correct]
+    hits = matching_options(value, options)
     return hits[0] if len(hits) == 1 else None
 
 
